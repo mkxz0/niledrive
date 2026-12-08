@@ -95,6 +95,9 @@ on storage.objects for insert to anon, authenticated
 with check (
   bucket_id = 'property-submissions'
   and (storage.foldername(name))[1] = 'submissions'
+  and exists (select 1 from public.property_listings l
+              where l.id::text = (storage.foldername(name))[2]
+                and l.status = 'pending')
 );
 
 drop policy if exists "Admins read listing photos" on storage.objects;
