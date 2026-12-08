@@ -20,9 +20,11 @@ def main():
     shutil.copy2(ROOT/'404.html',DIST/'404.html')
     shutil.copy2(ROOT/'index.html',DIST/'index.html')
     shutil.copy2(ROOT/'properties.html',DIST/'properties.html')
+    shutil.copy2(ROOT/'admin.html',DIST/'admin.html')
     (DIST/'ar').mkdir()
     shutil.copy2(ROOT/'ar/index.html',DIST/'ar/index.html')
     shutil.copy2(ROOT/'ar/properties.html',DIST/'ar/properties.html')
+    shutil.copy2(ROOT/'ar/admin.html',DIST/'ar/admin.html')
     for legal in ('privacy.html','terms.html'):
         shutil.copy2(ROOT/legal,DIST/legal)
         shutil.copy2(ROOT/'ar'/legal,DIST/'ar'/legal)
