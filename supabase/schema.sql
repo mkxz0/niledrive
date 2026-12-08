@@ -36,6 +36,8 @@ drop policy if exists "Admins manage all listings" on public.property_listings;
 create policy "Admins manage all listings" on public.property_listings for all to authenticated using(public.is_niledrive_admin()) with check(public.is_niledrive_admin());
 drop policy if exists "Public can attach photos to pending listings" on public.property_photos;
 create policy "Public can attach photos to pending listings" on public.property_photos for insert to anon,authenticated with check(public.is_pending_listing(listing_id::text) and storage_path like 'submissions/'||listing_id::text||'/%');
+drop policy if exists "Public can read approved photo metadata" on public.property_photos;
+create policy "Public can read approved photo metadata" on public.property_photos for select to anon,authenticated using(public.is_approved_listing(listing_id::text));
 drop policy if exists "Public can view photos for approved listings" on storage.objects;
 create policy "Public can view photos for approved listings" on storage.objects for select to anon,authenticated using(bucket_id='property-submissions' and (storage.foldername(name))[1]='submissions' and public.is_approved_listing((storage.foldername(name))[2]));
 drop policy if exists "Admins manage listing photos" on public.property_photos;
