@@ -42,6 +42,15 @@ create index if not exists property_listings_location_idx
 create index if not exists property_photos_listing_idx
   on public.property_photos(listing_id);
 
+create or replace function public.is_pending_listing(p_id text)
+returns boolean language sql stable security definer
+set search_path = public
+as $
+  select exists (select 1 from public.property_listings where id::text = p_id and status = 'pending');
+$;
+
+grant execute on function public.is_pending_listing(text) to anon, authenticated;
+
 create or replace function public.is_niledrive_admin()
 returns boolean language sql stable security definer
 set search_path = public
@@ -72,8 +81,7 @@ drop policy if exists "Public can attach photos to pending listings" on public.p
 create policy "Public can attach photos to pending listings"
 on public.property_photos for insert to anon, authenticated
 with check (
-  exists (select 1 from public.property_listings l
-          where l.id = listing_id and l.status = 'pending')
+  public.is_pending_listing(listing_id::text)
   and storage_path like 'submissions/' || listing_id::text || '/%'
 );
 
@@ -95,9 +103,7 @@ on storage.objects for insert to anon, authenticated
 with check (
   bucket_id = 'property-submissions'
   and (storage.foldername(name))[1] = 'submissions'
-  and exists (select 1 from public.property_listings l
-              where l.id::text = (storage.foldername(name))[2]
-                and l.status = 'pending')
+  and public.is_pending_listing((storage.foldername(name))[2])
 );
 
 drop policy if exists "Admins read listing photos" on storage.objects;
