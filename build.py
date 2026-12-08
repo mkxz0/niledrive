@@ -81,12 +81,14 @@ def main():
     shutil.copy2(ROOT/'robots.txt',DIST/'robots.txt')
     shutil.copy2(ROOT/'404.html',DIST/'404.html')
     shutil.copy2(ROOT/'index.html',DIST/'index.html')
+    shutil.copy2(ROOT/'properties.html',DIST/'properties.html')
     (DIST/'ar').mkdir()
     shutil.copy2(ROOT/'ar/index.html',DIST/'ar/index.html')
+    shutil.copy2(ROOT/'ar/properties.html',DIST/'ar/properties.html')
     for legal in ('privacy.html','terms.html'):
         shutil.copy2(ROOT/legal,DIST/legal)
         shutil.copy2(ROOT/'ar'/legal,DIST/'ar'/legal)
-    urls=['https://mkxz0.github.io/niledrive/','https://mkxz0.github.io/niledrive/ar/']
+    urls=['https://mkxz0.github.io/niledrive/','https://mkxz0.github.io/niledrive/ar/','https://mkxz0.github.io/niledrive/properties.html','https://mkxz0.github.io/niledrive/ar/properties.html']
     for slug,title,desc in PAGES:
         (DIST/slug).mkdir()
         (DIST/slug/'index.html').write_text(page(slug,title,desc,'en'),encoding='utf-8')
