@@ -29,7 +29,7 @@ grant execute on function public.is_pending_listing(text) to anon,authenticated;
 grant execute on function public.is_approved_listing(text) to anon,authenticated;
 alter table public.property_listings enable row level security; alter table public.property_photos enable row level security;
 drop policy if exists "Public can submit pending listings" on public.property_listings;
-create policy "Public can submit pending listings" on public.property_listings for insert to anon,authenticated with check(status='pending' and moderation_note is null and reviewed_at is null and ai_review_status='not_started');
+create policy "Public can submit pending listings" on public.property_listings for insert to anon,authenticated with check(status='pending' and moderation_note is null and reviewed_at is null and ai_review_status='not_started' and ai_recommendation is null and ai_score is null and ai_summary is null and ai_checked_at is null and ai_flags='[]'::jsonb);
 drop policy if exists "Public can read approved listings" on public.property_listings;
 create policy "Public can read approved listings" on public.property_listings for select to anon,authenticated using(status='approved');
 drop policy if exists "Admins manage all listings" on public.property_listings;
