@@ -70,7 +70,7 @@ AR=[
 ]
 def page(slug,title,desc,lang):
     rtl=lang=='ar'
-    root='../' if rtl else './'
+    root='../../' if rtl else '../'
     direction=' dir="rtl"' if rtl else ''
     return f'''<!doctype html><html lang="{lang}"{direction}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{desc}"><meta name="robots" content="index,follow"><link rel="stylesheet" href="{root}assets/css/style.css"><link rel="canonical" href="https://mkxz0.github.io/niledrive/{'ar/' if rtl else ''}{slug}/"><title>{title} | NileDrive</title></head><body><div id="app"></div><script>window.NILE_LANG="{lang}";window.NILE_ASSET="{root}assets/";</script><script src="{root}assets/js/app.js" defer></script></body></html>'''
 def main():
@@ -81,6 +81,9 @@ def main():
     shutil.copy2(ROOT/'index.html',DIST/'index.html')
     (DIST/'ar').mkdir()
     shutil.copy2(ROOT/'ar/index.html',DIST/'ar/index.html')
+    for legal in ('privacy.html','terms.html'):
+        shutil.copy2(ROOT/legal,DIST/legal)
+        shutil.copy2(ROOT/'ar'/legal,DIST/'ar'/legal)
     urls=['https://mkxz0.github.io/niledrive/','https://mkxz0.github.io/niledrive/ar/']
     for slug,title,desc in PAGES:
         (DIST/slug).mkdir()
