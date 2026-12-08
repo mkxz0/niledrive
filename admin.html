@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>NileDrive Properties Admin</title><link rel="stylesheet" href="assets/css/style.css"></head>
+<body><header class="nav"><div class="container navin"><a class="brand" href="./">NILE<b>DRIVE</b> <span style="font-size:13px">ADMIN</span></a><nav class="navlinks"><a href="ar/admin.html">العربية</a><a href="./">Public site</a></nav></div></header>
+<main class="section"><div class="container" style="max-width:960px"><div class="property-panel"><h1>Private moderation panel</h1><p class="property-hint">Sign in with the administrator account. Access is enforced by Supabase Auth and database policies.</p>
+<form id="adminLogin" class="property-form"><div class="field"><label for="adminEmail">Email</label><input id="adminEmail" type="email" autocomplete="username" required></div><div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><div class="field full"><button class="btn" type="submit">Sign in</button></div></form>
+<div id="adminStatus" class="property-hint" role="status"></div></div>
+<section id="adminWorkspace" hidden style="margin-top:24px"><div class="row" style="justify-content:space-between;align-items:center"><h2>Listings awaiting review</h2><button id="adminLogout" class="btn ghost" type="button">Sign out</button></div><div id="pendingListings"></div></section>
+</div></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/supabase-config.js"></script><script src="assets/js/admin.js" defer></script></body></html>
