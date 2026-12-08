@@ -20,7 +20,15 @@ This creates:
 
 ## 3. Create the admin account
 In Supabase **Authentication → Users**, create/invite your own account.
-Then use the Supabase SQL editor (replace the email) to assign the admin claim using the Supabase Dashboard's supported user-management workflow. The required JWT claim is `app_metadata.role = admin`. Do not use user-editable `user_metadata` for authorization. The service role key must remain server-side; if the Dashboard does not expose app_metadata editing in your project, use a one-time trusted server-side admin script and never commit its credentials.
+In Supabase SQL Editor, replace the email and run this one-time statement:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+where email = 'YOUR_ADMIN_EMAIL';
+```
+
+The required JWT claim is `app_metadata.role = admin`. Do not use user-editable `user_metadata` for authorization. Sign out and back in after changing the claim. The service role key must remain server-side and must never be committed.
 
 ## 4. Connect the static site
 Copy `assets/js/supabase-config.example.js` to `assets/js/supabase-config.js` and set:
