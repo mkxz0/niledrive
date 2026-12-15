@@ -2,228 +2,211 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>رادار الطيران المباشر</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-  html, body { margin: 0; height: 100%; background: #0b0f14; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
-  #map { width: 100%; height: 100%; background: #0b0f14; direction: ltr; }
-  .bar {
-    position: fixed; top: 10px; right: 10px; left: 10px; z-index: 1000;
-    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-    background: rgba(15,20,28,.88); color: #e6edf3; padding: 8px 12px;
-    border: 1px solid #263140; border-radius: 10px; backdrop-filter: blur(6px);
-    max-width: 640px; font-size: 13px;
-  }
-  .bar input {
-    flex: 1; min-width: 140px; background: #0b0f14; color: #e6edf3;
-    border: 1px solid #2f3b4c; border-radius: 6px; padding: 6px 10px; font-size: 14px;
-  }
-  .bar button {
-    background: #1f6feb; color: #fff; border: 0; border-radius: 6px;
-    padding: 6px 12px; cursor: pointer; font-size: 13px;
-  }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #888; margin-left: 6px; }
-  .dot.ok { background: #3fb950; } .dot.err { background: #f85149; }
-  .legend { position: fixed; bottom: 14px; right: 10px; z-index: 1000; background: rgba(15,20,28,.88);
-    color: #e6edf3; padding: 8px 12px; border: 1px solid #263140; border-radius: 10px; font-size: 12px; line-height: 1.8; }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 6px; }
-  .plane { background: none; border: 0; }
-  .plane svg { width: 24px; height: 24px; filter: drop-shadow(0 0 2px rgba(0,0,0,.9)); }
-  .leaflet-popup-content { direction: rtl; text-align: right; line-height: 1.7; margin: 10px 14px; }
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#0b0f14;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+#map{position:fixed;inset:0;width:100%;height:100%;background:#17212b;direction:ltr}
+.bar{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;left:10px;z-index:1000;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:rgba(15,20,28,.94);color:#e6edf3;padding:10px 12px;border:1px solid #263140;border-radius:12px;backdrop-filter:blur(8px);max-width:760px;font-size:13px}
+.bar input{flex:1;min-width:145px;background:#0b0f14;color:#e6edf3;border:1px solid #2f3b4c;border-radius:7px;padding:9px 10px;font-size:15px}
+.bar button{background:#1f6feb;color:#fff;border:0;border-radius:7px;padding:9px 13px;cursor:pointer;font-size:14px}
+.bar button:disabled{opacity:.6}
+.statusline{width:100%;line-height:1.6;overflow-wrap:anywhere}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e3b341;margin-left:7px}
+.dot.ok{background:#3fb950}.dot.err{background:#f85149}
+.errors{width:100%;color:#ffb4ab;font-size:12px;max-height:90px;overflow:auto}
+.errors summary{cursor:pointer;color:#ffb4ab}
+.legend{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));right:10px;z-index:1000;background:rgba(15,20,28,.94);color:#e6edf3;padding:8px 12px;border:1px solid #263140;border-radius:10px;font-size:12px;line-height:1.9;pointer-events:none}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px}
+.plane{background:none;border:0}.plane svg{width:24px;height:24px;filter:drop-shadow(0 0 2px rgba(0,0,0,.9))}
+.leaflet-popup-content{direction:rtl;text-align:right;line-height:1.8;margin:10px 14px}
+@media(max-width:520px){.bar{font-size:12px}.bar input{min-width:120px}.legend{font-size:11px}}
 </style>
 </head>
 <body>
 <div id="map"></div>
-
 <div class="bar">
-  <span><span id="dot" class="dot"></span><span id="status">جارٍ التحميل…</span></span>
-  <input id="search" type="search" placeholder="بحث برقم الرحلة (مثال: MSR)">
-  <button id="refresh">تحديث الآن</button>
+  <div class="statusline"><span id="dot" class="dot"></span><span id="status" role="status" aria-live="polite">جارٍ تهيئة الرادار…</span></div>
+  <input id="search" type="search" placeholder="بحث برقم الرحلة أو التسجيل (مثال: MSR)" autocomplete="off">
+  <button id="refresh" type="button">تحديث الآن</button>
+  <details class="errors"><summary>سجل الأخطاء والتشخيص</summary><div id="errorLog">لا توجد أخطاء مسجلة.</div></details>
 </div>
-
 <div class="legend">
-  <div><i style="background:#8b949e"></i>على الأرض</div>
+  <div><i style="background:#8b949e"></i>على الأرض / ارتفاع غير متاح</div>
   <div><i style="background:#f0883e"></i>أقل من 3000 م</div>
   <div><i style="background:#e3b341"></i>3000 – 8000 م</div>
   <div><i style="background:#39c5cf"></i>أعلى من 8000 م</div>
 </div>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const REFRESH_MS = 10000;
-const TICK_MS = 500;           // تحريك الطائرات بين التحديثات
-
-const map = L.map('map', { zoomControl: true, worldCopyJump: true }).setView([27.0, 30.5], 6);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 12, minZoom: 3
+'use strict';
+const REFRESH_MS=20000, TICK_MS=1000, REQUEST_TIMEOUT=12000;
+const map=L.map('map',{zoomControl:true,worldCopyJump:true}).setView([27,30.5],6);
+// طبقة مجانية لا تتطلب API key. يجب الالتزام بسياسة استخدام خوادم OSM.
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+  maxZoom:19,minZoom:3
 }).addTo(map);
-
-const planes = {};             // icao24 -> { marker, lat, lon, vel, track, vr, t, callsign }
-const $status = document.getElementById('status');
-const $dot = document.getElementById('dot');
-const $search = document.getElementById('search');
-
-const PLANE_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>`;
-
-function colorFor(alt, onGround) {
-  if (onGround) return '#8b949e';
-  if (alt == null) return '#8b949e';
-  if (alt < 3000) return '#f0883e';
-  if (alt < 8000) return '#e3b341';
-  return '#39c5cf';
-}
-
-function setStatus(text, ok) {
-  $status.textContent = text;
-  $dot.className = 'dot ' + (ok ? 'ok' : 'err');
-}
-
-function popupHtml(p) {
-  return `<b>الرحلة:</b> ${p.callsign || 'غير معروف'}<br>
-    <b>الدولة/الطراز:</b> ${p.country || '-'}<br>
-    <b>الارتفاع:</b> ${p.onGround ? 'على الأرض' : (p.alt != null ? Math.round(p.alt) + ' م (' + Math.round(p.alt * 3.281) + ' قدم)' : '-')}<br>
-    <b>السرعة:</b> ${p.vel != null ? Math.round(p.vel * 3.6) + ' كم/س' : '-'}<br>
-    <b>الاتجاه:</b> ${Math.round(p.track)}°<br>
-    <b>الصعود/الهبوط:</b> ${p.vr != null ? Math.round(p.vr) + ' م/ث' : '-'}<br>
-    <b>ICAO24:</b> ${p.icao}`;
-}
-
-function applyStyle(p) {
-  const el = p.marker.getElement();
-  if (!el) return;
-  const inner = el.firstChild;
-  if (inner) {
-    inner.style.transform = `rotate(${p.track}deg)`;
-    inner.style.color = colorFor(p.alt, p.onGround);
-  }
-}
-
-const SOURCES = [
-  { name: 'adsb.lol', kind: 'adsb', url: (la, lo, r) => `https://api.adsb.lol/v2/point/${la}/${lo}/${r}` },
-  { name: 'airplanes.live', kind: 'adsb', url: (la, lo, r) => `https://api.airplanes.live/v2/point/${la}/${lo}/${r}` },
-  { name: 'OpenSky', kind: 'opensky', url: (la, lo, r, b) => `https://opensky-network.org/api/states/all?lamin=${b.lamin}&lomin=${b.lomin}&lamax=${b.lamax}&lomax=${b.lomax}` }
+const planes=Object.create(null);
+const $status=document.getElementById('status'),$dot=document.getElementById('dot');
+const $search=document.getElementById('search'),$refresh=document.getElementById('refresh');
+const $errorLog=document.getElementById('errorLog');
+let activeSource=0,refreshing=false,refreshTimer=null,moveTimer=null;
+const errors=[];
+const PLANE_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+const SOURCES=[
+ {name:'adsb.lol',url:(c,r)=>'https://api.adsb.lol/v2/lat/'+c.lat.toFixed(3)+'/lon/'+c.lng.toFixed(3)+'/dist/'+r,kind:'adsb'},
+ {name:'airplanes.live',url:(c,r)=>'https://api.airplanes.live/v2/point/'+c.lat.toFixed(3)+'/'+c.lng.toFixed(3)+'/'+r,kind:'adsb'},
+ {name:'OpenSky',url:(c,r,b)=>'https://opensky-network.org/api/states/all?lamin='+b.south+'&lomin='+b.west+'&lamax='+b.north+'&lomax='+b.east,kind:'opensky'}
 ];
-let activeSource = 0;
-
-function normAdsb(data) {
-  return (data.ac || []).filter(a => a.lat != null && a.lon != null).map(a => {
-    const ground = a.alt_baro === 'ground';
-    return {
-      icao: a.hex, callsign: (a.flight || '').trim(),
-      country: [a.t, a.r].filter(Boolean).join(' · '),
-      lat: a.lat, lon: a.lon,
-      alt: ground ? 0 : (typeof a.alt_baro === 'number' ? a.alt_baro * 0.3048 : null),
-      vel: a.gs != null ? a.gs * 0.514444 : null,
-      track: a.track || 0,
-      vr: a.baro_rate != null ? a.baro_rate * 0.00508 : null,
-      onGround: ground
-    };
-  });
+function logError(source,message){
+ const item=new Date().toLocaleTimeString('ar-EG')+' — '+source+': '+message;
+ errors.unshift(item);if(errors.length>12)errors.pop();
+ $errorLog.textContent=errors.join(' | ');
+ console.warn(item);
 }
-
-function normOpensky(data) {
-  return (data.states || []).filter(s => s[5] != null && s[6] != null).map(s => ({
-    icao: s[0], callsign: (s[1] || '').trim(), country: s[2],
-    lon: s[5], lat: s[6], alt: s[7] != null ? s[7] : s[13],
-    vel: s[9], track: s[10] || 0, vr: s[11], onGround: !!s[8]
-  }));
+function setStatus(message,state){
+ $status.textContent=message;$dot.className='dot '+(state||'');
 }
-
-async function loadFrom(src) {
-  const c = map.getCenter();
-  const ne = map.getBounds().getNorthEast();
-  const r = Math.max(10, Math.min(250, Math.round(map.distance(c, ne) / 1852)));
-  const bb = map.getBounds();
-  const b = {
-    lamin: Math.max(-90, bb.getSouth()).toFixed(2), lamax: Math.min(90, bb.getNorth()).toFixed(2),
-    lomin: Math.max(-180, bb.getWest()).toFixed(2), lomax: Math.min(180, bb.getEast()).toFixed(2)
-  };
-  const ctrl = new AbortController();
-  const to = setTimeout(() => ctrl.abort(), 12000);
-  try {
-    const res = await fetch(src.url(c.lat.toFixed(3), c.lng.toFixed(3), r, b), { signal: ctrl.signal });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    return src.kind === 'adsb' ? normAdsb(data) : normOpensky(data);
-  } finally { clearTimeout(to); }
+function safeNumber(v){return typeof v==='number'&&Number.isFinite(v)?v:null}
+function escapeHtml(v){
+ return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-
-async function fetchFlights() {
-  let list = null, lastErr = '';
-  for (let i = 0; i < SOURCES.length && !list; i++) {
-    const idx = (activeSource + i) % SOURCES.length;
-    try {
-      list = await loadFrom(SOURCES[idx]);
-      activeSource = idx;
-    } catch (e) {
-      lastErr += `${SOURCES[idx].name}: ${e.message} | `;
-      console.warn(SOURCES[idx].name, e);
-    }
+function colorFor(alt,ground){
+ if(ground)return '#8b949e';if(alt==null)return '#8b949e';
+ if(alt<3000)return '#f0883e';if(alt<8000)return '#e3b341';return '#39c5cf';
+}
+function popupHtml(p){
+ const alt=p.onGround?'على الأرض':(p.alt!=null?Math.round(p.alt)+' م ('+Math.round(p.alt*3.28084)+' قدم)':'غير متاح');
+ return '<b>الرحلة:</b> '+escapeHtml(p.callsign||'غير معروف')+'<br>'+
+ '<b>الدولة/الطراز:</b> '+escapeHtml(p.country||'-')+'<br>'+
+ '<b>الارتفاع:</b> '+alt+'<br>'+
+ '<b>السرعة:</b> '+(p.vel!=null?Math.round(p.vel*3.6)+' كم/س':'-')+'<br>'+
+ '<b>الاتجاه:</b> '+(p.track!=null?Math.round(p.track)+'°':'-')+'<br>'+
+ '<b>الصعود/الهبوط:</b> '+(p.vr!=null?Math.round(p.vr)+' م/ث':'-')+'<br>'+
+ '<b>ICAO24:</b> '+escapeHtml(p.icao);
+}
+function applyStyle(p){
+ const el=p.marker.getElement();if(!el)return;
+ const inner=el.firstElementChild;if(inner){inner.style.transform='rotate('+((p.track||0)-0)+'deg)';inner.style.color=colorFor(p.alt,p.onGround)}
+}
+function normAdsb(data){
+ if(!data||!Array.isArray(data.ac))throw new Error('استجابة ADS-B غير متوقعة');
+ return data.ac.filter(a=>safeNumber(a.lat)!=null&&safeNumber(a.lon)!=null).map(a=>{
+  const ground=a.alt_baro==='ground';
+  const altitude=typeof a.alt_baro==='number'?a.alt_baro:(typeof a.alt_geom==='number'?a.alt_geom:null);
+  return {icao:String(a.hex||'').toUpperCase(),callsign:(a.flight||'').trim(),country:[a.t,a.r].filter(Boolean).join(' · '),
+   lat:a.lat,lon:a.lon,alt:ground?0:(altitude!=null?altitude*0.3048:null),
+   vel:safeNumber(a.gs)!=null?a.gs*0.514444:null,track:safeNumber(a.track)||0,
+   vr:safeNumber(a.baro_rate)!=null?a.baro_rate*0.00508:null,onGround:ground};
+ });
+}
+function normOpensky(data){
+ if(!data||!Array.isArray(data.states))throw new Error('استجابة OpenSky غير متوقعة');
+ return data.states.filter(s=>s[5]!=null&&s[6]!=null).map(s=>({
+  icao:String(s[0]||'').toUpperCase(),callsign:(s[1]||'').trim(),country:s[2]||'',
+  lon:s[5],lat:s[6],alt:s[7]!=null?s[7]:s[13],vel:s[9],track:s[10]||0,vr:s[11],onGround:!!s[8]
+ }));
+}
+async function fetchJson(url){
+ const attempts=[
+  {label:'الاتصال المباشر',url:url},
+  {label:'وسيط CORS الأول',url:'https://corsproxy.io/?url='+encodeURIComponent(url)},
+  {label:'وسيط CORS الاحتياطي',url:'https://api.allorigins.win/raw?url='+encodeURIComponent(url)}
+ ];
+ let last='تعذر الاتصال';
+ for(const attempt of attempts){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT);
+  try{
+   const response=await fetch(attempt.url,{method:'GET',signal:controller.signal,headers:{'Accept':'application/json'}});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const data=await response.json();return data;
+  }catch(e){
+   last=e.name==='AbortError'?'انتهت مهلة الاتصال':(e.message||'فشل اتصال الشبكة');
+   logError(attempt.label,last);
+  }finally{clearTimeout(timer)}
+ }
+ throw new Error(last);
+}
+function getArea(){
+ const c=map.getCenter(),bb=map.getBounds();
+ const radius=Math.max(10,Math.min(250,Math.round(map.distance(c,bb.getNorthEast())/1852)));
+ return {center:c,radius,bounds:{
+  south:Math.max(-90,bb.getSouth()).toFixed(2),north:Math.min(90,bb.getNorth()).toFixed(2),
+  west:Math.max(-180,bb.getWest()).toFixed(2),east:Math.min(180,bb.getEast()).toFixed(2)
+ }};
+}
+async function loadFrom(src){
+ const area=getArea(),data=await fetchJson(src.url(area.center,area.radius,area.bounds));
+ return src.kind==='adsb'?normAdsb(data):normOpensky(data);
+}
+function upsertFlights(list,sourceName){
+ const now=Date.now(),seen=new Set();
+ for(const info of list){
+  if(!info.icao||!Number.isFinite(info.lat)||!Number.isFinite(info.lon))continue;
+  seen.add(info.icao);info.t=now;
+  let p=planes[info.icao];
+  if(p){Object.assign(p,info);p.marker.setLatLng([p.lat,p.lon]);p.marker.setPopupContent(popupHtml(p))}
+  else{
+   const icon=L.divIcon({className:'plane',html:'<div>'+PLANE_SVG+'</div>',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-10]});
+   info.marker=L.marker([info.lat,info.lon],{icon}).bindPopup(popupHtml(info)).addTo(map);planes[info.icao]=p=info;
   }
-  if (!list) { setStatus('فشلت كل المصادر — ' + lastErr, false); return; }
-
-  const now = Date.now();
-  const seen = new Set();
-  list.forEach(info => {
-    if (!info.icao) return;
-    seen.add(info.icao);
-    info.t = now;
-    let p = planes[info.icao];
-    if (p) {
-      Object.assign(p, info);
-      p.marker.setLatLng([info.lat, info.lon]);
-      p.marker.setPopupContent(popupHtml(p));
-    } else {
-      const icon = L.divIcon({
-        className: 'plane', html: `<div>${PLANE_SVG}</div>`,
-        iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -10]
-      });
-      info.marker = L.marker([info.lat, info.lon], { icon }).bindPopup(popupHtml(info)).addTo(map);
-      planes[info.icao] = p = info;
-    }
-    applyStyle(p);
-  });
-  for (const id in planes) {
-    if (!seen.has(id)) { map.removeLayer(planes[id].marker); delete planes[id]; }
-  }
-  applySearch();
-  setStatus(`${seen.size} طائرة — ${SOURCES[activeSource].name} — ${new Date().toLocaleTimeString('ar-EG')}`, true);
+  applyStyle(p);
+ }
+ for(const id of Object.keys(planes)){
+  if(!seen.has(id)){map.removeLayer(planes[id].marker);delete planes[id]}
+ }
+ applySearch();
+ setStatus(seen.size+' طائرة — المصدر: '+sourceName+' — '+new Date().toLocaleTimeString('ar-EG'),'ok');
 }
-
-// تحريك الطائرات بين التحديثات بحساب الموقع المتوقع (Dead Reckoning)
-function tick() {
-  const now = Date.now();
-  for (const id in planes) {
-    const p = planes[id];
-    if (p.onGround || !p.vel) continue;
-    const dt = Math.min((now - p.t) / 1000, REFRESH_MS / 1000 * 1.5);
-    const rad = p.track * Math.PI / 180;
-    const dLat = (p.vel * Math.cos(rad) * dt) / 111320;
-    const dLon = (p.vel * Math.sin(rad) * dt) / (111320 * Math.cos(p.lat * Math.PI / 180));
-    p.marker.setLatLng([p.lat + dLat, p.lon + dLon]);
+async function fetchFlights(){
+ if(refreshing)return;refreshing=true;$refresh.disabled=true;
+ setStatus('جارٍ جلب بيانات الطائرات…','');
+ let lastError='';
+ try{
+  for(let i=0;i<SOURCES.length;i++){
+   const idx=(activeSource+i)%SOURCES.length,src=SOURCES[idx];
+   try{
+    const list=await loadFrom(src);activeSource=idx;upsertFlights(list,src.name);
+    if(errors.length)$errorLog.textContent=errors.join(' | ');
+    return;
+   }catch(e){lastError=src.name+': '+(e.message||'خطأ غير معروف');logError(src.name,e.message||'خطأ غير معروف')}
   }
+  setStatus('تعذر جلب البيانات من جميع المصادر. افتح «سجل الأخطاء والتشخيص» للتفاصيل.','err');
+ }finally{refreshing=false;$refresh.disabled=false}
 }
-
-function applySearch() {
-  const q = $search.value.trim().toUpperCase();
-  for (const id in planes) {
-    const p = planes[id];
-    const match = !q || p.callsign.toUpperCase().includes(q) || p.icao.toUpperCase().includes(q);
-    p.marker.setOpacity(match ? 1 : 0.12);
-    p.marker.options.interactive = match;
-  }
+function tick(){
+ const now=Date.now();
+ for(const id of Object.keys(planes)){
+  const p=planes[id];if(p.onGround||!p.vel||!Number.isFinite(p.track))continue;
+  const dt=Math.min(Math.max(0,(now-p.t)/1000),REFRESH_MS/1000);
+  const latRad=p.lat*Math.PI/180,cosLat=Math.cos(latRad);
+  if(Math.abs(cosLat)<0.01)continue;
+  const rad=p.track*Math.PI/180;
+  const dLat=(p.vel*Math.cos(rad)*dt)/111320;
+  const dLon=(p.vel*Math.sin(rad)*dt)/(111320*cosLat);
+  p.marker.setLatLng([p.lat+dLat,p.lon+dLon]);
+ }
 }
-
-$search.addEventListener('input', applySearch);
-document.getElementById('refresh').addEventListener('click', fetchFlights);
-
-let moveTimer;
-map.on('moveend', () => { clearTimeout(moveTimer); moveTimer = setTimeout(fetchFlights, 1200); });
-
+function applySearch(){
+ const q=$search.value.trim().toUpperCase();
+ for(const id of Object.keys(planes)){
+  const p=planes[id],match=!q||(p.callsign||'').toUpperCase().includes(q)||p.icao.includes(q);
+  p.marker.setOpacity(match?1:0.12);
+  if(p.marker.getElement())p.marker.getElement().style.pointerEvents=match?'auto':'none';
+ }
+}
+$search.addEventListener('input',applySearch);
+$refresh.addEventListener('click',fetchFlights);
+map.on('moveend',()=>{clearTimeout(moveTimer);moveTimer=setTimeout(fetchFlights,1500)});
 fetchFlights();
-setInterval(fetchFlights, REFRESH_MS);
-setInterval(tick, TICK_MS);
+refreshTimer=setInterval(fetchFlights,REFRESH_MS);
+setInterval(tick,TICK_MS);
+window.addEventListener('online',()=>{logError('الشبكة','عاد الاتصال بالإنترنت؛ ستتم إعادة المحاولة');fetchFlights()});
+window.addEventListener('offline',()=>setStatus('لا يوجد اتصال بالإنترنت. تحقق من الشبكة.','err'));
 </script>
 </body>
 </html>
