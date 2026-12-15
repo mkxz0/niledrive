@@ -1,25 +1,152 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101820">
-<title>رادار الطيران المباشر | مصر والعالم</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081521">
+<title>رادار الطيران المباشر | مصر</title>
+<link rel="preconnect" href="https://unpkg.com">
+<link rel="preconnect" href="https://tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-#radar{position:fixed;inset:0;width:100%;height:100%;border:0;background:#101820}
-.top{position:fixed;z-index:10;top:max(8px,env(safe-area-inset-top));right:8px;left:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:rgba(12,18,25,.88);color:#fff;border:1px solid #344252;border-radius:12px;backdrop-filter:blur(8px);pointer-events:none}
-.top strong{font-size:14px}.top small{display:block;color:#c5d1dd;font-size:11px;margin-top:2px}
-.top a{pointer-events:auto;color:#fff;text-decoration:none;background:#1769e0;padding:8px 11px;border-radius:8px;font-size:12px;white-space:nowrap}
-@media(max-width:420px){.top{padding:7px}.top strong{font-size:12px}.top small{font-size:10px}.top a{font-size:11px;padding:7px}}
+:root{color-scheme:dark;--bg:#081521;--panel:#102333;--line:#294253;--muted:#9bb0bf;--accent:#27a7ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#edf6fc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+#map{position:absolute;inset:0;background:#dce6eb}
+header{position:absolute;z-index:900;top:max(10px,env(safe-area-inset-top));right:10px;left:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:15px;background:#0a1b2beF;box-shadow:0 8px 30px #0005}
+.brand{min-width:0}.brand b{font-size:15px;display:block}.brand small{font-size:11px;color:var(--muted);display:block;margin-top:3px}
+.actions{display:flex;align-items:center;gap:7px}.btn{border:1px solid #35566c;background:#18354b;color:white;border-radius:10px;padding:9px 11px;font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}.btn.primary{background:#087dcc;border-color:#168ed9}
+.searchbar{position:absolute;z-index:900;top:88px;right:10px;left:10px;display:flex;gap:7px;max-width:520px;padding:8px;border:1px solid var(--line);border-radius:13px;background:#0a1b2beF}
+.searchbar input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:white;font:inherit;padding:5px 8px}.searchbar input::placeholder{color:#8fa5b5}
+.status{position:absolute;z-index:900;bottom:max(14px,env(safe-area-inset-bottom));right:10px;left:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:#0a1b2beF;font-size:12px;box-shadow:0 8px 30px #0005}
+.statusline{display:flex;align-items:center;gap:7px;min-width:0}.dot{width:8px;height:8px;border-radius:50%;background:#e6a23c;flex:none}.dot.ok{background:#22c982}.dot.bad{background:#f15b65}
+#message{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plane-icon{font-size:21px;line-height:25px;text-align:center;text-shadow:0 1px 3px #111;transform-origin:center}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102333;color:#edf6fc}.leaflet-popup-content{margin:12px;min-width:205px}.leaflet-container a{color:#55bdff}
+.popup h3{margin:0 0 8px;font-size:14px;color:#fff}.popup .grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.popup .item{background:#183246;border-radius:7px;padding:6px}.popup .item small{display:block;color:#9bb0bf;font-size:10px}.popup .item b{font-size:12px;direction:ltr;display:block;text-align:right}
+.leaflet-control-attribution{font-size:9px!important}
+@media(max-width:480px){header{padding:9px}.brand b{font-size:13px}.brand small{font-size:10px}.actions .btn{padding:8px;font-size:11px}.searchbar{top:78px}.status{font-size:11px}.status .btn{padding:7px 8px}}
 </style>
 </head>
 <body>
-<iframe id="radar" title="خريطة رادار الطيران المباشر" src="https://globe.airplanes.live/?lat=29.95&lon=31.5&zoom=6" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; geolocation"></iframe>
-<div class="top">
- <div><strong>رادار الطيران المباشر</strong><small>بيانات مباشرة من شبكة Airplanes.live — اضغط على الطائرة لعرض تفاصيلها</small></div>
- <a href="https://globe.airplanes.live/?lat=29.95&lon=31.5&zoom=6" target="_blank" rel="noopener noreferrer">فتح الرادار الكامل ↗</a>
+<div id="map" aria-label="خريطة الطائرات"></div>
+<header>
+ <div class="brand"><b>✈ رادار الطيران المباشر</b><small>مصر والمناطق المحيطة · بيانات ADS-B</small></div>
+ <div class="actions"><button class="btn" id="centerBtn" type="button">مصر</button><button class="btn primary" id="refreshBtn" type="button">تحديث الآن</button></div>
+</header>
+<form class="searchbar" id="searchForm">
+ <input id="searchInput" autocomplete="off" placeholder="ابحث برقم الرحلة أو التسجيل أو ICAO24">
+ <button class="btn primary" type="submit">بحث</button>
+</form>
+<div class="status">
+ <div class="statusline"><span id="dot" class="dot"></span><span id="message">جارٍ الاتصال بمصدر بيانات الطيران…</span></div>
+ <span id="count">0 طائرة</span>
 </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(() => {
+ const API = "https://aqhnakkwrbntpjbihnvf.supabase.co/functions/v1/aircraft";
+ const API_KEY = "sb_publishable_5xqU0oJc7oVVFaplsQjC1A__5TJR4bq";
+ const CENTER = [31.2001,29.9187];
+ const map = L.map("map",{zoomControl:false,preferCanvas:true}).setView(CENTER,6);
+ L.control.zoom({position:"bottomleft"}).addTo(map);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+   maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+ }).addTo(map);
+ const markers = new Map();
+ let lastData = [], loading = false, lastUpdate = null;
+ const $ = id => document.getElementById(id);
+ const setStatus = (text,state="wait") => {
+   $("message").textContent=text;
+   $("dot").className="dot"+(state==="ok"?" ok":state==="bad"?" bad":"");
+ };
+ const esc = value => String(value ?? "—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const fmt = (v,unit="") => v===undefined||v===null||v===""?"غير متاح":String(v)+unit;
+ const altitude = a => typeof a.alt_baro==="number"?Math.round(a.alt_baro).toLocaleString("en-US")+" قدم":a.alt_baro==="ground"?"على الأرض":typeof a.alt_geom==="number"?Math.round(a.alt_geom).toLocaleString("en-US")+" قدم":"غير متاح";
+ const speed = a => typeof a.gs==="number"?Math.round(a.gs)+" عقدة":"غير متاح";
+ const planeColor = a => (typeof a.alt_baro==="number"&&a.alt_baro>30000)?"#e75b68":(typeof a.alt_baro==="number"&&a.alt_baro>10000)?"#f5b942":"#23a6f5";
+ const popup = a => '<div class="popup"><h3>'+esc((a.flight||"رحلة غير معروفة").trim())+'</h3><div class="grid">'+
+   '<div class="item"><small>التسجيل</small><b>'+esc(a.r)+'</b></div>'+
+   '<div class="item"><small>نوع الطائرة</small><b>'+esc(a.t)+'</b></div>'+
+   '<div class="item"><small>الارتفاع</small><b>'+esc(altitude(a))+'</b></div>'+
+   '<div class="item"><small>السرعة الأرضية</small><b>'+esc(speed(a))+'</b></div>'+
+   '<div class="item"><small>الاتجاه</small><b>'+esc(fmt(a.track,"°"))+'</b></div>'+
+   '<div class="item"><small>معدل الصعود</small><b>'+esc(fmt(a.baro_rate," قدم/د"))+'</b></div>'+
+   '<div class="item"><small>ICAO24</small><b>'+esc(a.hex)+'</b></div>'+
+   '<div class="item"><small>Squawk</small><b>'+esc(a.squawk)+'</b></div>'+
+   '<div class="item"><small>آخر رصد</small><b>'+esc(fmt(a.seen," ث"))+'</b></div>'+
+   '<div class="item"><small>الحالة</small><b>'+esc(a.emergency&&a.emergency!=="none"?a.emergency:"طبيعي")+'</b></div>'+
+   '</div><p style="font-size:10px;color:#9bb0bf;margin:8px 0 0">الموقع: '+Number(a.lat).toFixed(4)+", "+Number(a.lon).toFixed(4)+'</p></div>';
+ const makeIcon = a => L.divIcon({
+   className:"",
+   html:'<div class="plane-icon" style="color:'+planeColor(a)+';transform:rotate('+((Number(a.track)||0)-45)+'deg)">✈</div>',
+   iconSize:[28,28],iconAnchor:[14,14]
+ });
+ function renderAircraft(list){
+   const alive=new Set();
+   for(const a of list){
+     if(!a.hex||!Number.isFinite(a.lat)||!Number.isFinite(a.lon)) continue;
+     const id=String(a.hex).toLowerCase(); alive.add(id);
+     let marker=markers.get(id);
+     if(!marker){
+       marker=L.marker([a.lat,a.lon],{icon:makeIcon(a),keyboard:true,title:(a.flight||a.hex).trim()}).addTo(map);
+       markers.set(id,marker);
+     } else {
+       marker.setLatLng([a.lat,a.lon]); marker.setIcon(makeIcon(a));
+     }
+     marker.bindPopup(popup(a));
+     marker.__aircraft=a;
+   }
+   for(const [id,marker] of markers){if(!alive.has(id)){map.removeLayer(marker);markers.delete(id);}}
+   lastData=list;
+   $("count").textContent=list.length.toLocaleString("en-US")+" طائرة";
+ }
+ async function loadAircraft(manual=false){
+   if(loading)return; loading=true;
+   $("refreshBtn").disabled=true;
+   if(manual)setStatus("جارٍ تحديث مواقع الطائرات…");
+   const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),10000);
+   try{
+     const url=API+"?lat="+CENTER[0]+"&lon="+CENTER[1]+"&radius=250";
+     const res=await fetch(url,{method:"GET",headers:{"apikey":API_KEY,"Accept":"application/json"},signal:controller.signal,cache:"no-store"});
+     const data=await res.json().catch(()=>({}));
+     if(!res.ok||!data.ok) throw new Error(data.error||("HTTP "+res.status));
+     if(!Array.isArray(data.aircraft)) throw new Error("invalid_data_format");
+     renderAircraft(data.aircraft);
+     lastUpdate=new Date(data.fetched_at||Date.now());
+     const time=lastUpdate.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+     setStatus("متصل · آخر بيانات المصدر "+time,"ok");
+     if(data.cached) $("message").textContent+=" · نسخة مخزنة مؤقتًا";
+     if(data.aircraft.length===0) $("message").textContent="الاتصال ناجح، لكن لا توجد طائرات مرصودة في نطاق البحث حاليًا";
+   }catch(err){
+     const messages={
+       invalid_api_key:"مفتاح الاتصال غير صالح",
+       origin_not_allowed:"النطاق غير مسموح",
+       upstream_timeout:"تأخر مصدر بيانات الطائرات",
+       upstream_unavailable:"مصدر بيانات الطائرات غير متاح",
+       aircraft_provider_error:"مصدر بيانات الطائرات أعاد خطأ",
+     };
+     const reason=messages[err.message]||err.message||"تعذر الاتصال";
+     setStatus(lastData.length?"تعذر التحديث؛ نحتفظ بآخر مواقع مستلمة: "+reason:"تعذر تحميل الطائرات: "+reason,"bad");
+   }finally{
+     clearTimeout(timer);loading=false;$("refreshBtn").disabled=false;
+   }
+ }
+ $("refreshBtn").addEventListener("click",()=>loadAircraft(true));
+ $("centerBtn").addEventListener("click",()=>map.setView(CENTER,6));
+ $("searchForm").addEventListener("submit",e=>{
+   e.preventDefault(); const q=$("searchInput").value.trim().toLowerCase();
+   if(!q)return;
+   const found=[...markers.values()].find(m=>{
+     const a=m.__aircraft||{};
+     return [a.flight,a.hex,a.r,a.t].some(v=>String(v||"").toLowerCase().includes(q));
+   });
+   if(found){map.flyTo(found.getLatLng(),9,{duration:.7});found.openPopup();}
+   else setStatus("لم يتم العثور على طائرة مطابقة ضمن نطاق الرصد الحالي","wait");
+ });
+ window.addEventListener("online",()=>loadAircraft(true));
+ loadAircraft();
+ setInterval(()=>loadAircraft(false),180000);
+})();
+</script>
 </body>
 </html>
