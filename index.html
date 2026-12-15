@@ -38,13 +38,13 @@ html,body{margin:0;width:100%;height:100%;background:#0b0f14;font-family:system-
   <div><i style="background:#8b949e"></i>على الأرض / ارتفاع غير متاح</div>
   <div><i style="background:#f0883e"></i>أقل من 3000 م</div>
   <div><i style="background:#e3b341"></i>3000 – 8000 م</div>
-  <div><i style="background:#39c5cf"></i>أعلى من 8000 م</div>
+  <div><i style="background:#39c5cf"></i>أعلى من 8000 م</div>\n  <div style="margin-top:4px;opacity:.8">اضغط على أي طائرة لعرض بياناتها</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 'use strict';
-const REFRESH_MS=180000, TICK_MS=1000, REQUEST_TIMEOUT=12000;
-const map=L.map('map',{zoomControl:true,worldCopyJump:true}).setView([27,30.5],6);
+const REFRESH_MS=15000, TICK_MS=1000, REQUEST_TIMEOUT=10000;
+const map=L.map('map',{zoomControl:true,worldCopyJump:true}).setView([29.5,30.0],6);
 // طبقة مجانية لا تتطلب API key. يجب الالتزام بسياسة استخدام خوادم OSM.
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
@@ -87,7 +87,7 @@ function popupHtml(p){
  '<b>السرعة:</b> '+(p.vel!=null?Math.round(p.vel*3.6)+' كم/س':'-')+'<br>'+
  '<b>الاتجاه:</b> '+(p.track!=null?Math.round(p.track)+'°':'-')+'<br>'+
  '<b>الصعود/الهبوط:</b> '+(p.vr!=null?Math.round(p.vr)+' م/ث':'-')+'<br>'+
- '<b>ICAO24:</b> '+escapeHtml(p.icao);
+ '<b>التسجيل:</b> '+escapeHtml(p.registration||'-')+'<br>'+\n '<b>نوع الطائرة:</b> '+escapeHtml(p.aircraftType||'-')+'<br>'+\n '<b>رمز الاستجابة (Squawk):</b> '+escapeHtml(p.squawk||'-')+'<br>'+\n '<b>التصنيف:</b> '+escapeHtml(p.category||'-')+'<br>'+\n '<b>حالة الطوارئ:</b> '+escapeHtml(p.emergency||'لا توجد إشارة')+'<br>'+\n '<b>آخر رصد:</b> '+(p.seen!=null?Number(p.seen).toFixed(1)+' ثانية':'-')+'<br>'+\n '<b>الإحداثيات:</b> '+Number(p.lat).toFixed(5)+', '+Number(p.lon).toFixed(5)+'<br>'+\n '<b>ICAO24:</b> '+escapeHtml(p.icao);
 }
 function applyStyle(p){
  const el=p.marker.getElement();if(!el)return;
@@ -98,7 +98,7 @@ function normAdsb(data){
  return data.ac.filter(a=>safeNumber(a.lat)!=null&&safeNumber(a.lon)!=null).map(a=>{
   const ground=a.alt_baro==='ground';
   const altitude=typeof a.alt_baro==='number'?a.alt_baro:(typeof a.alt_geom==='number'?a.alt_geom:null);
-  return {icao:String(a.hex||'').toUpperCase(),callsign:(a.flight||'').trim(),country:[a.t,a.r].filter(Boolean).join(' · '),
+  return {icao:String(a.hex||'').toUpperCase(),callsign:(a.flight||'').trim(),country:a.ownOp?'طائرة خاصة':([a.t,a.r].filter(Boolean).join(' · ')), registration:a.r||'', aircraftType:a.t||'', squawk:a.squawk||'', category:a.category||'', emergency:a.emergency||'', seen:safeNumber(a.seen_pos)!=null?a.seen_pos:safeNumber(a.seen), navAlt:safeNumber(a.nav_altitude), navHeading:safeNumber(a.nav_heading), messages:safeNumber(a.messages),
    lat:a.lat,lon:a.lon,alt:ground?0:(altitude!=null?altitude*0.3048:null),
    vel:safeNumber(a.gs)!=null?a.gs*0.514444:null,track:safeNumber(a.track)||0,
    vr:safeNumber(a.baro_rate)!=null?a.baro_rate*0.00508:null,onGround:ground};
@@ -108,7 +108,7 @@ function normOpensky(data){
  if(!data||!Array.isArray(data.states))throw new Error('استجابة OpenSky غير متوقعة');
  return data.states.filter(s=>s[5]!=null&&s[6]!=null).map(s=>({
   icao:String(s[0]||'').toUpperCase(),callsign:(s[1]||'').trim(),country:s[2]||'',
-  lon:s[5],lat:s[6],alt:s[7]!=null?s[7]:s[13],vel:s[9],track:s[10]||0,vr:s[11],onGround:!!s[8]
+  lon:s[5],lat:s[6],alt:s[7]!=null?s[7]:s[13],vel:s[9],track:s[10]||0,vr:s[11],onGround:!!s[8],registration:'',aircraftType:'',squawk:s[14]||'',category:'',emergency:'',seen:null,navAlt:null,navHeading:null,messages:null
  }));
 }
 async function fetchJson(url){
@@ -159,7 +159,7 @@ function upsertFlights(list,sourceName){
   if(!seen.has(id)){map.removeLayer(planes[id].marker);delete planes[id]}
  }
  applySearch();
- setStatus(seen.size+' طائرة — المصدر: '+sourceName+' — '+new Date().toLocaleTimeString('ar-EG'),'ok');
+ setStatus(seen.size+' طائرة ظاهرة ضمن نطاق الرادار — '+sourceName+' — تحديث '+new Date().toLocaleTimeString('ar-EG'),'ok');
 }
 async function fetchFlights(){
  if(refreshing)return;refreshing=true;$refresh.disabled=true;
@@ -174,7 +174,7 @@ async function fetchFlights(){
     return;
    }catch(e){lastError=src.name+': '+(e.message||'خطأ غير معروف');logError(src.name,e.message||'خطأ غير معروف')}
   }
-  setStatus('تعذر جلب البيانات من جميع المصادر. افتح «سجل الأخطاء والتشخيص» للتفاصيل.','err');
+  setStatus('تعذر جلب بيانات الطائرات حالياً. ستتم إعادة المحاولة تلقائياً؛ افتح سجل الأخطاء للتفاصيل.','err');
  }finally{refreshing=false;$refresh.disabled=false}
 }
 function tick(){
