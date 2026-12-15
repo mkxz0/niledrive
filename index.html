@@ -1,1 +1,229 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Find apartments, villas, homes, land and commercial properties for sale and rent across Egypt."><meta name="robots" content="index,follow"><link rel="canonical" href="https://mkxz0.github.io/niledrive/"><link rel="alternate" hreflang="en" href="https://mkxz0.github.io/niledrive/"><link rel="alternate" hreflang="ar" href="https://mkxz0.github.io/niledrive/ar/"><link rel="stylesheet" href="assets/css/style.css"><title>NileDrive Properties | Buy or Rent Property in Egypt</title></head><body><header class="nav"><div class="container navin"><a class="brand" href="./">NILE<b>DRIVE</b></a><nav class="navlinks"><a href="#listings">Find a property</a><a href="#areas">Popular areas</a><a href="properties.html">List a property</a><a href="ar/">العربية</a></nav><div class="actions"><a class="btn ghost" href="properties.html">List for free</a></div></div></header><main><section class="buyer-hero"><div class="container buyer-hero-grid"><div><div class="eyebrow">NILEDRIVE PROPERTIES · EGYPT</div><h1>Find a place<br><span>to call your own.</span></h1><p>Explore apartments, villas, homes and investment properties for sale or rent across Egypt. Clear details, reviewed listings and direct enquiries.</p><div class="buyer-trust"><span>✓ Reviewed before publication</span><span>✓ Free to browse</span><span>✓ Sale & rent</span></div></div><div class="buyer-search"><h2>Find your property</h2><p>Choose what you need and where you want to live.</p><form id="buyerSearch"><label>I'm looking to<select id="buyerDeal"><option value="">Buy or rent</option><option value="sale">Buy</option><option value="rent">Rent</option></select></label><label>Property type<select id="buyerType"><option value="">All property types</option><option value="apartment">Apartment</option><option value="villa">Villa</option><option value="house">House</option><option value="land">Land</option><option value="shop">Shop</option><option value="office">Office</option><option value="building">Building</option></select></label><label>Location<input id="buyerLocation" placeholder="New Cairo, Sheikh Zayed, Alexandria..."></label><button class="btn" type="submit">Search properties</button></form></div></div></section><section class="section" id="listings"><div class="container"><div class="sectionhead"><div class="eyebrow">FIND YOUR NEXT MOVE</div><h2>Recently approved properties</h2><p>Every listing shown here has passed our publication review.</p></div><div id="buyerStatus" class="property-hint" role="status">Loading properties…</div><div id="buyerListings" class="buyer-listings"></div><div class="buyer-empty" id="buyerEmpty" hidden><h3>No matching properties yet</h3><p>Try a wider search or check back as new listings are approved.</p></div></div></section><section class="section buyer-areas" id="areas"><div class="container"><div class="sectionhead"><div class="eyebrow">EXPLORE EGYPT</div><h2>Popular property locations</h2><p>Start with an area you know, then refine your search.</p></div><div class="buyer-area-grid"><button data-area="New Cairo">New Cairo</button><button data-area="Fifth Settlement">Fifth Settlement</button><button data-area="Sheikh Zayed">Sheikh Zayed</button><button data-area="6th of October">6th of October</button><button data-area="Madinaty">Madinaty</button><button data-area="Alexandria">Alexandria</button></div></div></section><section class="section buyer-sell"><div class="container buyer-sell-inner"><div><div class="eyebrow">OWNERS & PROPERTY PROFESSIONALS</div><h2>Have a property to list?</h2><p>Submit it for free. AI pre-screens the details and photos; an administrator makes the final publication decision.</p></div><a class="btn" href="properties.html">Submit a free listing</a></div></section></main><footer class="footer"><div class="container"><a class="brand" href="./">NILE<b>DRIVE</b></a><p>Your next property search starts here.</p><div class="copyright">© <span id="year"></span> NileDrive Properties. All rights reserved.</div></div></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/supabase-config.js"></script><script src="assets/js/buyer.js" defer></script></body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رادار الطيران المباشر</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0f14; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; }
+  #map { width: 100%; height: 100%; background: #0b0f14; direction: ltr; }
+  .bar {
+    position: fixed; top: 10px; right: 10px; left: 10px; z-index: 1000;
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    background: rgba(15,20,28,.88); color: #e6edf3; padding: 8px 12px;
+    border: 1px solid #263140; border-radius: 10px; backdrop-filter: blur(6px);
+    max-width: 640px; font-size: 13px;
+  }
+  .bar input {
+    flex: 1; min-width: 140px; background: #0b0f14; color: #e6edf3;
+    border: 1px solid #2f3b4c; border-radius: 6px; padding: 6px 10px; font-size: 14px;
+  }
+  .bar button {
+    background: #1f6feb; color: #fff; border: 0; border-radius: 6px;
+    padding: 6px 12px; cursor: pointer; font-size: 13px;
+  }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #888; margin-left: 6px; }
+  .dot.ok { background: #3fb950; } .dot.err { background: #f85149; }
+  .legend { position: fixed; bottom: 14px; right: 10px; z-index: 1000; background: rgba(15,20,28,.88);
+    color: #e6edf3; padding: 8px 12px; border: 1px solid #263140; border-radius: 10px; font-size: 12px; line-height: 1.8; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 6px; }
+  .plane { background: none; border: 0; }
+  .plane svg { width: 24px; height: 24px; filter: drop-shadow(0 0 2px rgba(0,0,0,.9)); }
+  .leaflet-popup-content { direction: rtl; text-align: right; line-height: 1.7; margin: 10px 14px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="bar">
+  <span><span id="dot" class="dot"></span><span id="status">جارٍ التحميل…</span></span>
+  <input id="search" type="search" placeholder="بحث برقم الرحلة (مثال: MSR)">
+  <button id="refresh">تحديث الآن</button>
+</div>
+
+<div class="legend">
+  <div><i style="background:#8b949e"></i>على الأرض</div>
+  <div><i style="background:#f0883e"></i>أقل من 3000 م</div>
+  <div><i style="background:#e3b341"></i>3000 – 8000 م</div>
+  <div><i style="background:#39c5cf"></i>أعلى من 8000 م</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const REFRESH_MS = 10000;
+const TICK_MS = 500;           // تحريك الطائرات بين التحديثات
+
+const map = L.map('map', { zoomControl: true, worldCopyJump: true }).setView([27.0, 30.5], 6);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 12, minZoom: 3
+}).addTo(map);
+
+const planes = {};             // icao24 -> { marker, lat, lon, vel, track, vr, t, callsign }
+const $status = document.getElementById('status');
+const $dot = document.getElementById('dot');
+const $search = document.getElementById('search');
+
+const PLANE_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>`;
+
+function colorFor(alt, onGround) {
+  if (onGround) return '#8b949e';
+  if (alt == null) return '#8b949e';
+  if (alt < 3000) return '#f0883e';
+  if (alt < 8000) return '#e3b341';
+  return '#39c5cf';
+}
+
+function setStatus(text, ok) {
+  $status.textContent = text;
+  $dot.className = 'dot ' + (ok ? 'ok' : 'err');
+}
+
+function popupHtml(p) {
+  return `<b>الرحلة:</b> ${p.callsign || 'غير معروف'}<br>
+    <b>الدولة/الطراز:</b> ${p.country || '-'}<br>
+    <b>الارتفاع:</b> ${p.onGround ? 'على الأرض' : (p.alt != null ? Math.round(p.alt) + ' م (' + Math.round(p.alt * 3.281) + ' قدم)' : '-')}<br>
+    <b>السرعة:</b> ${p.vel != null ? Math.round(p.vel * 3.6) + ' كم/س' : '-'}<br>
+    <b>الاتجاه:</b> ${Math.round(p.track)}°<br>
+    <b>الصعود/الهبوط:</b> ${p.vr != null ? Math.round(p.vr) + ' م/ث' : '-'}<br>
+    <b>ICAO24:</b> ${p.icao}`;
+}
+
+function applyStyle(p) {
+  const el = p.marker.getElement();
+  if (!el) return;
+  const inner = el.firstChild;
+  if (inner) {
+    inner.style.transform = `rotate(${p.track}deg)`;
+    inner.style.color = colorFor(p.alt, p.onGround);
+  }
+}
+
+const SOURCES = [
+  { name: 'adsb.lol', kind: 'adsb', url: (la, lo, r) => `https://api.adsb.lol/v2/point/${la}/${lo}/${r}` },
+  { name: 'airplanes.live', kind: 'adsb', url: (la, lo, r) => `https://api.airplanes.live/v2/point/${la}/${lo}/${r}` },
+  { name: 'OpenSky', kind: 'opensky', url: (la, lo, r, b) => `https://opensky-network.org/api/states/all?lamin=${b.lamin}&lomin=${b.lomin}&lamax=${b.lamax}&lomax=${b.lomax}` }
+];
+let activeSource = 0;
+
+function normAdsb(data) {
+  return (data.ac || []).filter(a => a.lat != null && a.lon != null).map(a => {
+    const ground = a.alt_baro === 'ground';
+    return {
+      icao: a.hex, callsign: (a.flight || '').trim(),
+      country: [a.t, a.r].filter(Boolean).join(' · '),
+      lat: a.lat, lon: a.lon,
+      alt: ground ? 0 : (typeof a.alt_baro === 'number' ? a.alt_baro * 0.3048 : null),
+      vel: a.gs != null ? a.gs * 0.514444 : null,
+      track: a.track || 0,
+      vr: a.baro_rate != null ? a.baro_rate * 0.00508 : null,
+      onGround: ground
+    };
+  });
+}
+
+function normOpensky(data) {
+  return (data.states || []).filter(s => s[5] != null && s[6] != null).map(s => ({
+    icao: s[0], callsign: (s[1] || '').trim(), country: s[2],
+    lon: s[5], lat: s[6], alt: s[7] != null ? s[7] : s[13],
+    vel: s[9], track: s[10] || 0, vr: s[11], onGround: !!s[8]
+  }));
+}
+
+async function loadFrom(src) {
+  const c = map.getCenter();
+  const ne = map.getBounds().getNorthEast();
+  const r = Math.max(10, Math.min(250, Math.round(map.distance(c, ne) / 1852)));
+  const bb = map.getBounds();
+  const b = {
+    lamin: Math.max(-90, bb.getSouth()).toFixed(2), lamax: Math.min(90, bb.getNorth()).toFixed(2),
+    lomin: Math.max(-180, bb.getWest()).toFixed(2), lomax: Math.min(180, bb.getEast()).toFixed(2)
+  };
+  const ctrl = new AbortController();
+  const to = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch(src.url(c.lat.toFixed(3), c.lng.toFixed(3), r, b), { signal: ctrl.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    return src.kind === 'adsb' ? normAdsb(data) : normOpensky(data);
+  } finally { clearTimeout(to); }
+}
+
+async function fetchFlights() {
+  let list = null, lastErr = '';
+  for (let i = 0; i < SOURCES.length && !list; i++) {
+    const idx = (activeSource + i) % SOURCES.length;
+    try {
+      list = await loadFrom(SOURCES[idx]);
+      activeSource = idx;
+    } catch (e) {
+      lastErr += `${SOURCES[idx].name}: ${e.message} | `;
+      console.warn(SOURCES[idx].name, e);
+    }
+  }
+  if (!list) { setStatus('فشلت كل المصادر — ' + lastErr, false); return; }
+
+  const now = Date.now();
+  const seen = new Set();
+  list.forEach(info => {
+    if (!info.icao) return;
+    seen.add(info.icao);
+    info.t = now;
+    let p = planes[info.icao];
+    if (p) {
+      Object.assign(p, info);
+      p.marker.setLatLng([info.lat, info.lon]);
+      p.marker.setPopupContent(popupHtml(p));
+    } else {
+      const icon = L.divIcon({
+        className: 'plane', html: `<div>${PLANE_SVG}</div>`,
+        iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -10]
+      });
+      info.marker = L.marker([info.lat, info.lon], { icon }).bindPopup(popupHtml(info)).addTo(map);
+      planes[info.icao] = p = info;
+    }
+    applyStyle(p);
+  });
+  for (const id in planes) {
+    if (!seen.has(id)) { map.removeLayer(planes[id].marker); delete planes[id]; }
+  }
+  applySearch();
+  setStatus(`${seen.size} طائرة — ${SOURCES[activeSource].name} — ${new Date().toLocaleTimeString('ar-EG')}`, true);
+}
+
+// تحريك الطائرات بين التحديثات بحساب الموقع المتوقع (Dead Reckoning)
+function tick() {
+  const now = Date.now();
+  for (const id in planes) {
+    const p = planes[id];
+    if (p.onGround || !p.vel) continue;
+    const dt = Math.min((now - p.t) / 1000, REFRESH_MS / 1000 * 1.5);
+    const rad = p.track * Math.PI / 180;
+    const dLat = (p.vel * Math.cos(rad) * dt) / 111320;
+    const dLon = (p.vel * Math.sin(rad) * dt) / (111320 * Math.cos(p.lat * Math.PI / 180));
+    p.marker.setLatLng([p.lat + dLat, p.lon + dLon]);
+  }
+}
+
+function applySearch() {
+  const q = $search.value.trim().toUpperCase();
+  for (const id in planes) {
+    const p = planes[id];
+    const match = !q || p.callsign.toUpperCase().includes(q) || p.icao.toUpperCase().includes(q);
+    p.marker.setOpacity(match ? 1 : 0.12);
+    p.marker.options.interactive = match;
+  }
+}
+
+$search.addEventListener('input', applySearch);
+document.getElementById('refresh').addEventListener('click', fetchFlights);
+
+let moveTimer;
+map.on('moveend', () => { clearTimeout(moveTimer); moveTimer = setTimeout(fetchFlights, 1200); });
+
+fetchFlights();
+setInterval(fetchFlights, REFRESH_MS);
+setInterval(tick, TICK_MS);
+</script>
+</body>
+</html>
