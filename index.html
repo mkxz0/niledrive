@@ -97,7 +97,7 @@ const features=[
 ["عرض الواقع المعزز AR","يحتاج تطبيقًا/كاميرا وطبقة AR؛ غير مدعوم في صفحة الويب الحالية.","off"]
 ];
 const state=(k)=>localStorage.getItem("nd_"+k)==="1";
-c.innerHTML='<div class="section"><h3>مركز الميزات الإضافية</h3><p class="muted">30 ميزة. العناصر المفعّلة تعمل ببيانات الصفحة أو جهازك؛ العناصر غير المفعّلة موضّح سبب حاجتها لمصدر أو محرك إضافي.</p><div class="featuregrid">'+features.map((f,i)=>'<div class="feature '+(f[2]==="off"?"off":"")+'"><b>'+String(i+1).padStart(2,"0")+'. '+f[0]+'</b><small>'+f[1]+'</small></div>').join("")+'</div></div>
+c.innerHTML=`<div class="section"><h3>مركز الميزات الإضافية</h3><p class="muted">30 ميزة. العناصر المفعّلة تعمل ببيانات الصفحة أو جهازك؛ العناصر غير المفعّلة موضّح سبب حاجتها لمصدر أو محرك إضافي.</p><div class="featuregrid">'+features.map((f,i)=>'<div class="feature '+(f[2]==="off"?"off":"")+'"><b>'+String(i+1).padStart(2,"0")+'. '+f[0]+'</b><small>'+f[1]+'</small></div>').join("")+'</div></div>
 <div class="section"><h3>أدوات الخريطة</h3>
 <label class="check"><input id="ringsToggle" type="checkbox" '+(state("rings")?"checked":"")+'> حلقات المدى حول مركز الخريطة</label>
 <label class="check"><input id="labelsToggle" type="checkbox" '+(labelMode?"checked":"")+'> تسميات الطائرات</label>
@@ -110,7 +110,7 @@ c.innerHTML='<div class="section"><h3>مركز الميزات الإضافية</
 <div id="liveList"></div><button class="btn primary" id="compareBtn">قارن المحدد</button><div id="compareResult"></div></div>
 <div class="section"><h3>المفضلة والفلاتر المحفوظة</h3>
 <button class="btn" id="saveFilter">حفظ الفلاتر الحالية</button><button class="btn" id="loadFilter">استعادة الفلاتر</button><button class="btn" id="showBookmarks">عرض الطائرات المفضلة</button><div id="bookmarkList"></div></div>
-<div class="section"><h3>بيانات تحتاج تكاملًا خارجيًا</h3><p class="muted">الطقس، METAR/TAF، صور الطائرات، جداول الرحلات، حالة المدارج، FIR/UIR، بيانات البوابات والتأخيرات، ومواد 3D/AR لن تظهر كبيانات حقيقية قبل ربط مصادرها. لم أضع بيانات تجريبية مكانها.</p></div>';
+<div class="section"><h3>بيانات تحتاج تكاملًا خارجيًا</h3><p class="muted">الطقس، METAR/TAF، صور الطائرات، جداول الرحلات، حالة المدارج، FIR/UIR، بيانات البوابات والتأخيرات، ومواد 3D/AR لن تظهر كبيانات حقيقية قبل ربط مصادرها. لم أضع بيانات تجريبية مكانها.</p></div>`;
 const refreshLive=()=>{
 const sort=$("sortAircraft")?.value||"alt";
 const arr=[...aircraft].filter(valid).sort((a,b)=>sort==="speed"?(speed(b)||0)-(speed(a)||0):sort==="flight"?callsign(a).localeCompare(callsign(b)):(alt(b)||0)-(alt(a)||0)).slice(0,80);
