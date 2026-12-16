@@ -53,6 +53,7 @@ header{position:absolute;z-index:900;top:max(10px,env(safe-area-inset-top));righ
    maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
  }).addTo(map);
  const markers = new Map();
+ map.whenReady(()=>setTimeout(()=>map.invalidateSize({pan:false}),80));
  let lastData = [], loading = false, lastUpdate = null;
  const $ = id => document.getElementById(id);
  const setStatus = (text,state="wait") => {
@@ -88,7 +89,7 @@ header{position:absolute;z-index:900;top:max(10px,env(safe-area-inset-top));righ
      const id=String(a.hex).toLowerCase(); alive.add(id);
      let marker=markers.get(id);
      if(!marker){
-       marker=L.marker([a.lat,a.lon],{icon:makeIcon(a),keyboard:true,title:(a.flight||a.hex).trim()}).addTo(map);
+       marker=L.marker([a.lat,a.lon],{icon:makeIcon(a),keyboard:true,riseOnHover:true,title:(a.flight||a.hex).trim()}).addTo(map);
        markers.set(id,marker);
      } else {
        marker.setLatLng([a.lat,a.lon]); marker.setIcon(makeIcon(a));
@@ -114,8 +115,10 @@ header{position:absolute;z-index:900;top:max(10px,env(safe-area-inset-top));righ
      renderAircraft(data.aircraft);
      lastUpdate=new Date(data.fetched_at||Date.now());
      const time=lastUpdate.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
-     setStatus("متصل · آخر بيانات المصدر "+time,"ok");
-     if(data.cached) $("message").textContent+=" · نسخة مخزنة مؤقتًا";
+     const age = Number.isFinite(data.cache_age_seconds) ? data.cache_age_seconds : 0;
+     const freshness = age < 45 ? "حديثة" : age < 180 ? "مخزنة مؤقتًا" : "قديمة نسبيًا";
+     setStatus("متصل · آخر رصد للمصدر "+time+" · البيانات "+freshness,"ok");
+     if(data.stale) setStatus("المصدر متوقف مؤقتًا · نعرض آخر بيانات محفوظة منذ "+Math.floor(age/60)+" دقيقة","bad");
      if(data.aircraft.length===0) $("message").textContent="الاتصال ناجح، لكن لا توجد طائرات مرصودة في نطاق البحث حاليًا";
    }catch(err){
      const messages={
@@ -145,7 +148,11 @@ header{position:absolute;z-index:900;top:max(10px,env(safe-area-inset-top));righ
  });
  window.addEventListener("online",()=>loadAircraft(true));
  loadAircraft();
- setInterval(()=>loadAircraft(false),180000);
+ let refreshTimer=null;
+ function startRefresh(){ if(refreshTimer) clearInterval(refreshTimer); refreshTimer=setInterval(()=>{ if(!document.hidden && navigator.onLine) loadAircraft(false); },30000); }
+ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadAircraft(false); });
+ window.addEventListener("resize",()=>map.invalidateSize({pan:false}));
+ startRefresh();
 })();
 </script>
 </body>
