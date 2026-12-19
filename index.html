@@ -1,119 +1,605 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071522">
-<title>NileDrive | رادار الطيران</title>
-<link rel="preconnect" href="https://unpkg.com"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<style>
-:root{color-scheme:dark;--bg:#071522;--panel:#0c2030;--panel2:#122b3e;--line:#29485c;--muted:#9bb2c2;--blue:#1598e8;--green:#22c982;--amber:#f0b64b;--red:#ef6470}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#edf6fc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}button,input,select{font:inherit}button{cursor:pointer}#map{position:absolute;inset:0;background:#dce6eb}.leaflet-container{background:#dce6eb}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#10283a;color:#edf6fc}.leaflet-popup-content{margin:12px;min-width:220px}.leaflet-control-attribution{font-size:9px!important}
-.top{position:absolute;z-index:800;top:max(9px,env(safe-area-inset-top));right:10px;left:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#071a2bea;border:1px solid var(--line);border-radius:15px;box-shadow:0 8px 28px #0005}.brand b{display:block;font-size:15px}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.actions{display:flex;gap:6px;align-items:center}.btn{border:1px solid #35566c;background:#18364b;color:#fff;border-radius:9px;padding:8px 10px;font-size:12px}.btn.primary{background:#087dcc;border-color:#168ed9}.btn.active{background:#075f91;border-color:#20a6ed}.btn:disabled{opacity:.5;cursor:wait}
-.search{position:absolute;z-index:800;top:80px;right:10px;width:min(360px,calc(100% - 20px));display:flex;gap:6px;padding:7px;background:#071a2bea;border:1px solid var(--line);border-radius:12px}.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;padding:5px}.search input::placeholder{color:#8da7b8}
-.panel{position:absolute;z-index:800;top:135px;right:10px;bottom:82px;width:min(330px,calc(100% - 20px));overflow:auto;background:#071a2bed;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px #0005;scrollbar-width:thin}.panel.hidden{display:none}.tabs{position:sticky;top:0;display:flex;gap:4px;padding:8px;background:#0b2031;border-bottom:1px solid var(--line);z-index:2;flex-wrap:wrap}.tab{flex:1;min-width:60px;border:1px solid transparent;border-radius:8px;background:#142e41;color:#c8d9e5;padding:7px 4px;font-size:11px}.tab.active{background:#075f91;border-color:#168ed9;color:white}.content{padding:11px}.section{margin-bottom:13px}.section h3{font-size:13px;margin:0 0 8px}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px}.stat{padding:10px;background:#122b3e;border:1px solid #244459;border-radius:10px}.stat small{display:block;color:var(--muted);font-size:10px}.stat b{font-size:20px;display:block;margin-top:3px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #20394b;font-size:12px}.row:last-child{border:0}.field{width:100%;background:#10283a;color:#fff;border:1px solid #35566c;border-radius:8px;padding:9px;margin:4px 0}.check{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:12px}.listitem{padding:9px;background:#112a3c;border:1px solid #234459;border-radius:9px;margin:7px 0;font-size:12px}.listitem b{display:block;margin-bottom:4px}.pill{font-size:10px;border-radius:20px;padding:3px 7px;background:#183d55;color:#b9e4ff}.bottom{position:absolute;z-index:800;bottom:max(10px,env(safe-area-inset-bottom));right:10px;left:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;background:#071a2bed;border:1px solid var(--line);border-radius:12px;font-size:11px}.statusline{display:flex;align-items:center;gap:7px;min-width:0}.dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--amber)}.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}#message{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c1d0da}.plane{font-size:21px;line-height:25px;text-shadow:0 1px 3px #111;transform-origin:center}.popup h3{margin:0 0 8px;font-size:14px}.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pitem{background:#18364b;border-radius:7px;padding:6px}.pitem small{display:block;color:#9bb2c2;font-size:10px}.pitem b{display:block;font-size:11px;direction:ltr;text-align:right}.aircraft-label{background:#071a2b;color:#fff;border:1px solid #168ed9;border-radius:6px;padding:2px 5px;font-size:10px}.legend{display:flex;gap:9px;flex-wrap:wrap;font-size:10px;color:var(--muted)}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:4px}
-@media(max-width:520px){.top{padding:8px}.brand b{font-size:13px}.brand small{font-size:9px}.actions .btn{padding:7px;font-size:10px}.search{top:74px}.panel{top:125px;bottom:75px;width:min(310px,calc(100% - 20px))}.bottom{font-size:10px}.bottom .btn{padding:6px 8px}}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-.featuregrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.feature{padding:9px;background:#112a3c;border:1px solid #29485c;border-radius:9px;min-width:0}.feature b{display:block;font-size:11px;margin-bottom:4px}.feature small{display:block;color:#9bb2c2;font-size:10px;line-height:1.5}.feature .btn{margin-top:6px;font-size:10px;padding:6px}.feature.off{opacity:.72}.feature.on{border-color:#168ed9}.featurewide{grid-column:1/-1}
-.ad-slot{display:none;min-height:90px;margin:8px 10px;padding:8px;border:1px dashed #496579;border-radius:10px;background:#0b2031;color:#9bb2c2;text-align:center;font-size:10px;overflow:hidden}.ad-slot.ready{display:block}.ad-slot ins{display:block;min-height:90px}.ad-label{display:block;font-size:9px;color:#7894a8;margin-bottom:4px}.top-ad{position:absolute;z-index:790;top:68px;left:10px;right:10px;max-width:970px;margin:0 auto;pointer-events:auto}.bottom-ad{position:absolute;z-index:790;bottom:58px;left:10px;right:10px;max-width:728px;margin:0 auto}@media(max-width:520px){.top-ad{top:65px}.bottom-ad{bottom:54px}.ad-slot{min-height:55px}.ad-slot ins{min-height:55px}}</style>  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4998927108069874" crossorigin="anonymous" onload="window.__ndAdsLoaded=true"></script>
-</head>
-<body>
-<div id="map" aria-label="خريطة رادار الطيران"></div>
-<header class="top"><div class="brand"><b>✈ NileDrive</b><small>رادار الطيران · ADS-B · الشرق الأوسط وشمال أفريقيا</small></div><div class="actions"><button class="btn" id="panelBtn">لوحة التحكم</button><button class="btn primary" id="refreshBtn">تحديث</button></div></header>
-<div id="adTop" class="ad-slot top-ad" aria-label="مساحة إعلانية"><span class="ad-label">إعلان</span><div id="adTopUnit"></div></div>
-<form class="search" id="searchForm"><input id="searchInput" autocomplete="off" placeholder="ابحث برقم الرحلة أو التسجيل أو ICAO24 أو النوع"><button class="btn primary">بحث</button></form>
-<aside class="panel" id="panel"><nav class="tabs"><button class="tab active" data-tab="overview">الرئيسية</button><button class="tab" data-tab="filters">الفلاتر</button><button class="tab" data-tab="airports">المطارات</button><button class="tab" data-tab="history">السجل</button><button class="tab" data-tab="alerts">التنبيهات</button><button class="tab" data-tab="advanced">متقدم +30</button></nav><div class="content" id="content"></div></aside>
-<div id="adBottom" class="ad-slot bottom-ad" aria-label="مساحة إعلانية"><span class="ad-label">إعلان</span><div id="adBottomUnit"></div></div>
-<footer class="bottom"><div class="statusline"><span id="dot" class="dot"></span><span id="message">جارٍ الاتصال بمصدر بيانات الطيران…</span></div><span id="count">0 طائرة</span><button class="btn" id="centerBtn">مصر</button></footer>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script>
-(()=>{
-"use strict";
-const AD_CONFIG={enabled:true,publisherId:"ca-pub-4998927108069874",slots:{top:"6747219517",bottom:""}};
-function initAds(){if(!AD_CONFIG.enabled||!/^ca-pub-\d{16}$/.test(AD_CONFIG.publisherId))return;const render=()=>{for(const [id,slot] of [["adTopUnit",AD_CONFIG.slots.top],["adBottomUnit",AD_CONFIG.slots.bottom]]){if(!slot||!/^\d+$/.test(slot))continue;const host=$(id);if(!host||host.querySelector("ins.adsbygoogle"))continue;const ins=document.createElement("ins");ins.className="adsbygoogle";ins.style.display="block";ins.dataset.adClient=AD_CONFIG.publisherId;ins.dataset.adSlot=slot;ins.dataset.adFormat="autorelaxed";host.appendChild(ins);host.parentElement.classList.add("ready");try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){console.warn("AdSense slot failed",e)}}};const script=document.querySelector('script[src*="pagead/js/adsbygoogle.js"]');if(!script)return;if(window.__ndAdsLoaded)render();else script.addEventListener("load",render,{once:true})}
-const API="https://aqhnakkwrbntpjbihnvf.supabase.co/functions/v1/aircraft",API_KEY="sb_publishable_5xqU0oJc7oVVFaplsQjC1A__5TJR4bq";
-const EGYPT=[31.2001,29.9187],map=L.map("map",{zoomControl:false,preferCanvas:true}).setView(EGYPT,6);
-L.control.zoom({position:"bottomleft"}).addTo(map);
-const base=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Tiles &copy; Esri"});
-const markers=new Map(),tracks=new Map(),airportLayer=L.layerGroup().addTo(map);
-const airports=[
-["HECA","القاهرة","مصر",30.1219,31.4056],["HEAX","الإسكندرية / برج العرب","مصر",30.9177,29.6964],["HEBA","الإسكندرية / النزهة","مصر",31.1839,29.9489],["HEGN","الغردقة","مصر",27.1783,33.7994],["HESH","شرم الشيخ","مصر",27.9773,34.3949],["HESN","أسوان","مصر",23.9644,32.8199],["HELX","الأقصر","مصر",25.6710,32.7066],["HLLT","طرابلس","ليبيا",32.6635,13.1590],["HLLB","بنغازي","ليبيا",32.0968,20.2695],["HSSS","الخرطوم","السودان",15.5895,32.5532],["OMDB","دبي","الإمارات",25.2532,55.3657],["OMAA","أبوظبي","الإمارات",24.4330,54.6511],["OEJN","جدة","السعودية",21.6796,39.1565],["OERK","الرياض","السعودية",24.9576,46.6988],["LLBG","تل أبيب / بن غوريون","إسرائيل",32.0114,34.8867],["LTFM","إسطنبول","تركيا",41.2753,28.7519],["OLBA","بيروت","لبنان",33.8209,35.4884],["LCLK","لارنكا","قبرص",34.8751,33.6249],["LGAV","أثينا","اليونان",37.9364,23.9445],["LIRF","روما","إيطاليا",41.8003,12.2389]
-];
-let aircraft=[],loading=false,lastFetched=0,lastCenter=null,lastFetchTime=0,cacheAgeAtReceipt=0,alertsInitialized=false,filter={minAlt:0,maxAlt:60000,airline:"",ground:false},history={},selected=null,playTimer=null,historyLine=null,alerts=[],knownInside=new Set(),layerMode="altitude",rangeLayer=L.layerGroup().addTo(map),followId=null,labelMode=false,selectedMany=new Set(),compareIds=[];
-const $=id=>document.getElementById(id),esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const num=(v,d=0)=>typeof v==="number"&&Number.isFinite(v)?v:d;
-const alt=a=>typeof a.alt_baro==="number"?Math.round(a.alt_baro):a.alt_baro==="ground"?0:typeof a.alt_geom==="number"?Math.round(a.alt_geom):null;
-const speed=a=>typeof a.gs==="number"?Math.round(a.gs):null;
-const callsign=a=>String(a.flight||a.callsign||"").trim()||"غير متاح";
-const aircraftType=a=>String(a.t||a.type||a.icao_type||a.icaoType||"").trim()||"غير متاح";
-function estimatedPosition(a){const gs=speed(a),track=Number(a.track);if(gs===null||!Number.isFinite(track)||gs<=0)return [a.lat,a.lon];const elapsed=Math.max(0,(Date.now()-lastFetchTime)/1000);const seconds=Math.min(120,Math.max(0,num(a.seen)+cacheAgeAtReceipt+elapsed));if(seconds<1)return [a.lat,a.lon];const R=3440.065,dist=gs*seconds/3600,brng=track*Math.PI/180,lat1=a.lat*Math.PI/180,lon1=a.lon*Math.PI/180,ad=dist/R;const lat2=Math.asin(Math.sin(lat1)*Math.cos(ad)+Math.cos(lat1)*Math.sin(ad)*Math.cos(brng));const lon2=lon1+Math.atan2(Math.sin(brng)*Math.sin(ad)*Math.cos(lat1),Math.cos(ad)-Math.sin(lat1)*Math.sin(lat2));return [lat2*180/Math.PI,((lon2*180/Math.PI+540)%360)-180]}
-function animateMarkers(){for(const [id,m] of markers){const a=m.__aircraft;if(a)m.setLatLng(estimatedPosition(a))}if(followId){const a=aircraft.find(x=>x.hex.toLowerCase()===followId);if(a)map.panTo(estimatedPosition(a),{animate:false})}}
-const color=a=>{const h=alt(a);if(layerMode==="speed"){const s=speed(a);return s===null?"#9aaab5":s>450?"#ef6470":s>250?"#f0b64b":"#22c982"}if(layerMode==="type")return a.t?"#b58cff":"#9aaab5";return h===null?"#9aaab5":h>30000?"#ef6470":h>10000?"#f0b64b":"#22c982"};
-const fmt=(v,u="")=>v===undefined||v===null||v===""?"غير متاح":v+u;
-const status=(t,s="wait")=>{$("message").textContent=t;$("dot").className="dot"+(s==="ok"?" ok":s==="bad"?" bad":"")};
-const popup=a=>'<div class="popup"><h3>'+esc(callsign(a))+'</h3><div class="pgrid">'+[
-["التسجيل",a.r],["نوع الطائرة",aircraftType(a)],["شركة الطيران/المشغل",a.ownOp],["رقم الرحلة / النداء",callsign(a)],["الارتفاع",alt(a)===null?null:alt(a).toLocaleString("en-US")+" قدم"],["السرعة",speed(a)===null?null:speed(a)+" عقدة"],["الاتجاه",a.track==null?null:Math.round(a.track)+"°"],["معدل الصعود",a.baro_rate==null?null:a.baro_rate+" قدم/د"],["ICAO24",a.hex],["Squawk",a.squawk],["آخر رصد",a.seen==null?null:a.seen+" ث"],["الطوارئ",a.emergency&&a.emergency!=="none"?a.emergency:"لا توجد إشارة طوارئ"]
-].map(x=>'<div class="pitem"><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b></div>').join("")+'</div><p class="muted" style="font-size:10px">الموقع: '+num(a.lat).toFixed(4)+", "+num(a.lon).toFixed(4)+' · بيانات المصدر لا تؤكد مطار الوصول أو المغادرة.</p><button class="btn" onclick="window.ND.select(\''+esc(a.hex)+'\')">عرض المسار المرصود</button></div>';
-const icon=a=>L.divIcon({className:"",html:'<div class="plane" style="color:'+color(a)+';transform:rotate('+((num(a.track)-45))+'deg)">✈</div>',iconSize:[28,28],iconAnchor:[14,14]});
-function valid(a){return a&&typeof a.hex==="string"&&Number.isFinite(a.lat)&&Number.isFinite(a.lon)&&a.lat>=-90&&a.lat<=90&&a.lon>=-180&&a.lon<=180}
-function visible(a){const h=alt(a);if(h===0&&!filter.ground)return false;if(h!==null&&(h<filter.minAlt||h>filter.maxAlt))return false;if(filter.airline&&!String(a.flight||"").toUpperCase().includes(filter.airline.toUpperCase())&&!String(a.ownOp||"").toUpperCase().includes(filter.airline.toUpperCase()))return false;return true}
-function addHistory(list){const now=Date.now();for(const a of list){if(!valid(a))continue;const id=a.hex.toLowerCase();if(!history[id])history[id]=[];const pts=history[id];const last=pts[pts.length-1];if(!last||now-last.time>15000||Math.abs(last.lat-a.lat)+Math.abs(last.lon-a.lon)>.002)pts.push({time:now,lat:a.lat,lon:a.lon,alt:alt(a),flight:callsign(a)});while(pts.length&&now-pts[0].time>2*60*60*1000)pts.shift();if(pts.length>250)pts.splice(0,pts.length-250)}}
-function render(){const alive=new Set();let shown=0;for(const a of aircraft){if(!valid(a))continue;const id=a.hex.toLowerCase();if(!visible(a)){if(markers.has(id)){map.removeLayer(markers.get(id));markers.delete(id)}continue}shown++;alive.add(id);let m=markers.get(id);const pos=estimatedPosition(a);if(!m){m=L.marker(pos,{icon:icon(a),title:callsign(a),riseOnHover:true}).addTo(map);markers.set(id,m)}else{m.setLatLng(pos);m.setIcon(icon(a))}m.bindPopup(popup(a));m.__aircraft=a;if(labelMode)m.bindTooltip(esc(callsign(a))+" · "+esc(a.r||a.t||""),{permanent:true,direction:"top",className:"aircraft-label"});else m.unbindTooltip()}
-for(const [id,m] of markers)if(!alive.has(id)){map.removeLayer(m);markers.delete(id)}
-$("count").textContent=shown.toLocaleString("en-US")+" طائرة ظاهرة";renderAirportsCount();checkAlerts();if(selected&&history[selected])drawTrack(selected);if(followId){const fa=aircraft.find(a=>a.hex.toLowerCase()===followId);if(fa)map.panTo(estimatedPosition(fa),{animate:true,duration:.5})}if(localStorage.getItem("nd_rings")==="1")drawRanges();if(document.querySelector(".tab.active")?.dataset.tab==="advanced")renderContent("advanced")}
-function renderAirports(){airportLayer.clearLayers();airports.forEach(a=>{const marker=L.circleMarker([a[3],a[4]],{radius:5,color:"#fff",weight:1,fillColor:"#168ed9",fillOpacity:.95}).bindTooltip(a[1]+" · "+a[2]+" ("+a[0]+")");marker.addTo(airportLayer);marker.on("click",()=>{const nearby=aircraft.filter(x=>valid(x)&&distanceKm(x.lat,x.lon,a[3],a[4])<25);marker.bindPopup("<b>"+esc(a[1])+"</b><br>"+esc(a[2])+"<br>طائرات مرصودة ضمن 25 كم: "+nearby.length+"<br><small>هذا رصد مكاني وليس جدول وصول ومغادرة.</small>").openPopup()})})}
-function distanceKm(a,b,c,d){const r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),q=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q))}
-function renderAirportsCount(){const el=document.getElementById("airportCounts");if(!el)return;el.innerHTML=airports.map(a=>{const n=aircraft.filter(x=>valid(x)&&distanceKm(x.lat,x.lon,a[3],a[4])<25).length;return '<div class="row"><span>'+esc(a[1])+' <small class="muted">('+a[0]+')</small></span><b>'+n+'</b></div>'}).join("")}
-function drawRanges(){rangeLayer.clearLayers();if(localStorage.getItem("nd_rings")!=="1")return;[10,25,50,100].forEach(n=>L.circle(map.getCenter(),{radius:n*1852,color:"#168ed9",weight:1,opacity:.7,fill:false,dashArray:"5 5"}).addTo(rangeLayer))}
-function drawTrack(id){const pts=history[id]||[];if(historyLine)map.removeLayer(historyLine);if(pts.length>1)historyLine=L.polyline(pts.map(p=>[p.lat,p.lon]),{color:"#ffcf55",weight:3,opacity:.85,dashArray:"7 6"}).addTo(map)}
-function renderContent(tab="overview"){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));const c=$("content");if(tab==="overview"){const hs=Object.values(history).reduce((n,p)=>n+p.length,0);c.innerHTML='<div class="section"><h3>ملخص الرصد الحالي</h3><div class="stats"><div class="stat"><small>الطائرات المستلمة</small><b>'+aircraft.length+'</b></div><div class="stat"><small>الطائرات المعروضة</small><b>'+[...markers].length+'</b></div><div class="stat"><small>المطارات على الخريطة</small><b>'+airports.length+'</b></div><div class="stat"><small>نقاط السجل المحلي</small><b>'+hs+'</b></div></div></div><div class="section"><h3>طبقة الخريطة</h3><label class="check"><input type="radio" name="basemap" value="street" checked> خريطة الطرق</label><label class="check"><input type="radio" name="basemap" value="satellite"> صور الأقمار الصناعية</label><h3>تلوين الطائرات</h3><select id="layerMode" class="field"><option value="altitude">حسب الارتفاع</option><option value="speed">حسب السرعة</option><option value="type">حسب توفر نوع الطائرة</option></select><div class="legend"><span><i style="background:#22c982"></i>منخفض</span><span><i style="background:#f0b64b"></i>متوسط</span><span><i style="background:#ef6470"></i>مرتفع</span></div></div><div class="section"><h3>جودة البيانات</h3><p class="muted">المصدر ADS-B.lol. مواقع الطائرات تعتمد على استقبال الإشارات؛ قد تغيب طائرات أو تتأخر بعض الحقول. الرصد ليس تغطية مضمونة ولا يمثل مراقبة رادارية رسمية.</p><p class="muted">نطاق الاستعلام الحالي يصل إلى 250 ميلًا بحريًا حول مركز الخريطة. حرّك الخريطة إلى منطقة أخرى ثم حدّث البيانات لتغيير مركز الرصد.</p></div>';$("layerMode").value=layerMode;$("layerMode").onchange=e=>{layerMode=e.target.value;render()};c.querySelectorAll('input[name="basemap"]').forEach(x=>x.onchange=()=>{if(x.value==="satellite"){map.removeLayer(base);satellite.addTo(map)}else{map.removeLayer(satellite);base.addTo(map)}})}
-else if(tab==="filters"){c.innerHTML='<div class="section"><h3>تصفية الطائرات</h3><label class="check">الحد الأدنى للارتفاع (قدم)</label><input class="field" id="minAlt" type="number" min="0" max="60000" value="'+filter.minAlt+'"><label class="check">الحد الأقصى للارتفاع (قدم)</label><input class="field" id="maxAlt" type="number" min="0" max="60000" value="'+filter.maxAlt+'"><label class="check">شركة الطيران أو بادئة رقم الرحلة</label><input class="field" id="airline" placeholder="مثال: MS أو EGY" value="'+esc(filter.airline)+'"><label class="check"><input id="ground" type="checkbox" '+(filter.ground?"checked":"")+'> إظهار الطائرات على الأرض</label><button class="btn primary" id="applyFilter">تطبيق الفلاتر</button><button class="btn" id="clearFilter">مسح</button></div>';$("applyFilter").onclick=()=>{filter.minAlt=Math.max(0,num(+$("minAlt").value));filter.maxAlt=Math.max(filter.minAlt,num(+$("maxAlt").value,60000));filter.airline=$("airline").value.trim();filter.ground=$("ground").checked;render()};$("clearFilter").onclick=()=>{filter={minAlt:0,maxAlt:60000,airline:"",ground:false};renderContent("filters");render()}}
-else if(tab==="airports"){c.innerHTML='<div class="section"><h3>المطارات الإقليمية</h3><p class="muted">الأرقام تمثل الطائرات المرصودة ضمن 25 كم من المطار، وليست رحلات وصول أو مغادرة مؤكدة.</p><div id="airportCounts"></div></div><button class="btn primary" id="showAirports">إظهار جميع المطارات</button>';$("showAirports").onclick=()=>map.fitBounds(airports.map(a=>[a[3],a[4]]),{padding:[45,45]});renderAirportsCount()}
-else if(tab==="history"){const rows=Object.entries(history).filter(x=>x[1].length).sort((a,b)=>b[1].length-a[1].length).slice(0,60);c.innerHTML='<div class="section"><h3>مسارات مرصودة على هذا الجهاز</h3><p class="muted">تُحفظ نقاط الموقع في ذاكرة جلسة الصفحة لمدة تصل إلى ساعتين أثناء بقائها مفتوحة. هذا ليس أرشيفًا تاريخيًا شاملًا.</p>'+(rows.length?rows.map(([id,p])=>'<div class="listitem"><b>'+esc(p[p.length-1].flight||id)+'</b><span class="muted">'+esc(id)+' · '+p.length+' نقطة · '+new Date(p[0].time).toLocaleTimeString("ar-EG")+' – '+new Date(p[p.length-1].time).toLocaleTimeString("ar-EG")+'</span><div style="margin-top:7px"><button class="btn" data-track="'+esc(id)+'">عرض المسار</button></div></div>').join(""):'<p class="muted">لا توجد مسارات كافية بعد. اترك الرادار مفتوحًا لتجميع نقاط الرصد.</p>')+'</div><div class="section"><h3>تشغيل مسار مختار</h3><select id="playSelect" class="field"><option value="">اختر طائرة</option>'+rows.map(([id,p])=>'<option value="'+esc(id)+'">'+esc(p[p.length-1].flight||id)+'</option>').join("")+'</select><input id="playRange" class="field" type="range" min="0" max="100" value="0"><button class="btn primary" id="playBtn">تشغيل</button><button class="btn" id="stopBtn">إيقاف</button></div>';$("[data-track]") ;c.querySelectorAll("[data-track]").forEach(b=>b.onclick=()=>{selected=b.dataset.track;drawTrack(selected);const p=history[selected];if(p.length)map.fitBounds(p.map(x=>[x.lat,x.lon]),{padding:[40,40]})});$("playSelect").onchange=()=>{selected=$("playSelect").value;drawTrack(selected);$("playRange").max=Math.max(0,(history[selected]||[]).length-1);$("playRange").value=0};$("playRange").oninput=()=>playPoint();$("playBtn").onclick=()=>{stopPlay();playTimer=setInterval(()=>{const r=$("playRange");if(+r.value>=+r.max){stopPlay();return}r.value=+r.value+1;playPoint()},600)};$("stopBtn").onclick=stopPlay}
-else if(tab==="alerts"){c.innerHTML='<div class="section"><h3>تنبيهات دخول نطاق الرصد</h3><p class="muted">يمكن للمتصفح إظهار إشعار عند دخول طائرة جديدة إلى حدود الخريطة. يتطلب ذلك إذن الإشعارات، وقد لا يعمل عند إغلاق الصفحة.</p><button class="btn primary" id="enableNotify">تفعيل إشعارات المتصفح</button><label class="check"><input type="checkbox" id="alertsOn" '+(localStorage.getItem("nd_alerts")==="1"?"checked":"")+'> تنبيه عند دخول طائرة جديدة إلى الخريطة</label><div class="section"><h3>قواعد التنبيه</h3><p class="muted">التنبيه مرتبط بما يستقبله مصدر ADS-B فقط، ولا يؤكد هوية الطائرة أو طبيعة المهمة.</p></div><div id="alertState" class="listitem">حالة الإشعارات: '+(("Notification"in window)?Notification.permission:"غير مدعومة")+'</div></div>';$("enableNotify").onclick=async()=>{if("Notification"in window){await Notification.requestPermission();renderContent("alerts")}};$("alertsOn").onchange=e=>localStorage.setItem("nd_alerts",e.target.checked?"1":"0")}
+    <!-- Primary Meta Tags -->
+    <title>Live World Map: Conflicts, Flights and Ships | World Monitor</title>
+    <meta name="title" content="Live World Map: Conflicts, Flights and Ships | World Monitor" />
+    <meta name="description" content="Real-time global intelligence: conflicts, markets, military, OSINT signals — live in 190+ countries; structural resilience ranked for 170 of 196 countries." />
+    <meta name="keywords" content="AI intelligence, AI-powered dashboard, global intelligence, geopolitical dashboard, world news, market data, military bases, nuclear facilities, undersea cables, conflict zones, real-time monitoring, situation awareness, OSINT, flight tracking, AIS ships, earthquake monitor, protest tracker, power outages, oil prices, government spending, polymarket predictions" />
+    <meta name="author" content="Elie Habib" />
+    <meta name="theme-color" content="#0a0f0a" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://www.worldmonitor.app/dashboard" />
+    <link rel="alternate" hreflang="x-default" href="https://www.worldmonitor.app/dashboard" />
+    <link rel="alternate" hreflang="en" href="https://www.worldmonitor.app/dashboard" />
 
-else if(tab==="advanced"){renderAdvanced(c);}
+    <!-- Additional Search Discovery -->
+    <meta name="application-name" content="World Monitor" />
+    <meta name="subject" content="AI-Powered Global Intelligence and Situation Awareness" />
+    <meta name="classification" content="AI Intelligence Dashboard, OSINT Tool, News Aggregator" />
+    <meta name="coverage" content="Worldwide" />
+    <meta name="distribution" content="Global" />
+    <meta name="rating" content="General" />
 
-}
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.worldmonitor.app/dashboard" />
+    <meta property="og:title" content="Live World Map: Conflicts, Flights and Ships | World Monitor" />
+    <meta property="og:description" content="Real-time global intelligence: conflicts, markets, military, OSINT signals — live in 190+ countries; structural resilience ranked for 170 of 196 countries." />
+    <meta property="og:image" content="https://www.worldmonitor.app/favico/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="World Monitor — real-time global intelligence dashboard with 3D globe, live markets, geopolitical data, and infrastructure monitoring" />
+    <meta property="og:site_name" content="World Monitor" />
+    <meta property="og:locale" content="en_US" />
 
-async function renderAdvanced(c){
-const names=["تقدم الرحلة وETA","جداول الرحلات المجدولة","صور الطائرات","ملف الطائرة التفصيلي","ملف شركة الطيران","عرض تضاريس ثلاثي الأبعاد","منظور قمرة القيادة","Follow Aircraft","مسارات مستمرة","قائمة الطائرات الحية","مقارنة الطائرات","حلقات المدى","حدود FIR/UIR","اتجاه الخريطة","تخصيص التسميات","رادار الطقس","طبقة السحب","الرياح والطقس","METAR / TAF","الاضطرابات الجوية","لوحة الوصول والمغادرة","حالة المدارج","حركة الطائرات الأرضية","تحليل التأخير والإلغاء","البوابات والصالات والسيور","الإشارات المرجعية","الفلاتر المحفوظة","روابط مشاركة","طائرات قريبة من موقعي","الواقع المعزز AR"];
-const desc=["تحتاج وجهة/مسار موثوقًا؛ لا يمكن استنتاج ETA من ADS-B وحده.","تحتاج مزود جداول رحلات.","صور Planespotters مع رابط واسم المصور عند توفرها.","بيانات ADS-B والتسجيل والنوع؛ لا تتوفر أرقام تسلسلية أو سنة صنع.","رمز المشغل فقط؛ الشعارات والأسطول تتطلب قاعدة شركات.","يتطلب محرك تضاريس ومصدر ارتفاعات أو توكن.","يتطلب محاكاة طيران ونموذج طائرة.","تتبع طائرة حية على الخريطة.","مسارات محلية أثناء بقاء الصفحة مفتوحة.","قائمة قابلة للفرز والاختيار.","مقارنة حتى خمس طائرات.","دوائر 10/25/50/100 ميل بحري.","تحتاج ملفات حدود جوية موثوقة.","التدوير غير مدعوم في محرك Leaflet الحالي.","إظهار رقم الرحلة والتسجيل/النوع.","طبقة رادار RainViewer للأمطار السابقة.","بيانات غيوم عند مركز الخريطة، وليست صورة قمرية.","بيانات طقس ورياح عند مركز الخريطة.","تقارير المطارات METAR وTAF.","تحتاج بيانات اضطرابات جوية متخصصة.","تحتاج جداول فعلية ومجدولة.","تحتاج NOTAM أو مصدر حالة مطار.","يعرض فقط حالة الأرض التي يبثها ADS-B.","تحتاج بيانات تاريخية للجداول.","تحتاج تكاملًا تشغيليًا مع المطار/الناقل.","حفظ الطائرات محليًا.","حفظ واستعادة الفلاتر.","مشاركة المركز والتكبير والطائرة المختارة.","تحديد موقع الجهاز بإذنك.","تحتاج WebXR ونماذج/بيانات اتجاه موثوقة."];
-const live=new Set([2,7,8,9,10,11,14,15,16,17,18,22,25,26,27,28]);
-c.innerHTML='<div class="section"><h3>الميزات الثلاثون</h3><p class="muted">الحالة موضحة لكل ميزة. لا نعرض بيانات تقديرية على أنها بيانات تشغيلية حقيقية.</p><div class="featuregrid">'+names.map((n,i)=>'<div class="feature"><b>'+String(i+1).padStart(2,"0")+'. '+n+'</b><small>'+desc[i]+'</small><small style="color:'+(live.has(i)?"#22c982":"#f0b64b")+'">'+(live.has(i)?"متاح/جزئي":"يتطلب تكاملًا أو مصدرًا إضافيًا")+'</small></div>').join("")+'</div></div>'+
-'<div class="section"><h3>الطقس والرادار</h3><button class="btn primary" id="wxLoad">تحديث طقس مركز الخريطة</button><button class="btn" id="radarToggle">تشغيل/إيقاف رادار المطر</button><div id="wxResult" class="listitem">اضغط تحديث لجلب الطقس.</div><small class="muted">Open-Meteo · RainViewer. الطقس العام ليس نشرة طيران تشغيلية.</small></div>'+
-'<div class="section"><h3>METAR / TAF</h3><select id="wxAirport" class="field">'+airports.map(a=>'<option value="'+a[0]+'">'+a[1]+' · '+a[0]+'</option>').join("")+'</select><button class="btn primary" id="metarLoad">جلب METAR وTAF</button><div id="metarResult"></div></div>'+
-'<div class="section"><h3>أدوات الطائرات والخريطة</h3><label class="check"><input id="ringsToggle" type="checkbox" '+(localStorage.getItem("nd_rings")==="1"?"checked":"")+'> حلقات المدى</label><label class="check"><input id="labelsToggle" type="checkbox" '+(labelMode?"checked":"")+'> تسميات الطائرات</label><button class="btn" id="clearRanges">مسح الحلقات</button><button class="btn" id="locateMe">استخدم موقعي</button><button class="btn" id="shareView">نسخ رابط الخريطة</button><div id="geoStatus" class="muted"></div></div>'+
-'<div class="section"><h3>قائمة الطائرات والمقارنة</h3><select id="sortAircraft" class="field"><option value="alt">الأعلى ارتفاعًا</option><option value="speed">الأسرع</option><option value="flight">رقم الرحلة</option></select><div id="liveList"></div><button class="btn primary" id="compareBtn">قارن المحدد</button><div id="compareResult"></div></div>'+
-'<div class="section"><h3>المفضلة والفلاتر المحفوظة</h3><button class="btn" id="saveFilter">حفظ الفلاتر</button><button class="btn" id="loadFilter">استعادة الفلاتر</button><button class="btn" id="showBookmarks">عرض المفضلة</button><div id="bookmarkList"></div></div>';
-const refreshLive=()=>{const sort=$("sortAircraft").value,arr=[...aircraft].filter(valid).sort((a,b)=>sort==="speed"?(speed(b)||0)-(speed(a)||0):sort==="flight"?callsign(a).localeCompare(callsign(b)):(alt(b)||0)-(alt(a)||0)).slice(0,60);$("liveList").innerHTML=arr.map(a=>{const id=a.hex.toLowerCase();return '<div class="listitem"><label class="check"><input type="checkbox" data-pick="'+esc(id)+'" '+(selectedMany.has(id)?"checked":"")+'> <b>'+esc(callsign(a))+'</b></label><small class="muted">'+esc(id)+' · نوع الطائرة: '+esc(aircraftType(a))+' · الارتفاع: '+fmt(alt(a)," ft")+' · السرعة: '+fmt(speed(a)," kt")+'</small><div><button class="btn" data-follow="'+esc(id)+'">اتبع</button><button class="btn" data-book="'+esc(id)+'">☆ مفضلة</button><button class="btn" data-photo="'+esc(id)+'">صورة</button></div></div>'}).join("")||"لا توجد طائرات مستلمة حاليًا.";c.querySelectorAll("[data-pick]").forEach(x=>x.onchange=()=>x.checked?selectedMany.add(x.dataset.pick):selectedMany.delete(x.dataset.pick));c.querySelectorAll("[data-follow]").forEach(x=>x.onclick=()=>{followId=x.dataset.follow;const a=aircraft.find(y=>y.hex.toLowerCase()===followId);if(a){map.flyTo([a.lat,a.lon],9);markers.get(followId)?.openPopup()}});c.querySelectorAll("[data-book]").forEach(x=>x.onclick=()=>{const id=x.dataset.book,b=JSON.parse(localStorage.getItem("nd_bookmarks")||"[]");if(!b.includes(id))b.push(id);localStorage.setItem("nd_bookmarks",JSON.stringify(b));x.textContent="★ محفوظ"});c.querySelectorAll("[data-photo]").forEach(x=>x.onclick=()=>loadAircraftPhoto(x.dataset.photo,x.parentElement))};
-$("sortAircraft").onchange=refreshLive;refreshLive();
-$("compareBtn").onclick=()=>{const arr=[...selectedMany].map(id=>aircraft.find(a=>a.hex.toLowerCase()===id)).filter(Boolean).slice(0,5);$("compareResult").innerHTML=arr.map(a=>'<div class="row"><b>'+esc(callsign(a))+'</b><span>'+fmt(alt(a)," ft")+' · '+fmt(speed(a)," kt")+' · '+fmt(a.t)+'</span></div>').join("")||"حدد طائرتين أو أكثر."};
-$("ringsToggle").onchange=e=>{localStorage.setItem("nd_rings",e.target.checked?"1":"0");drawRanges()};$("labelsToggle").onchange=e=>{labelMode=e.target.checked;render()};$("clearRanges").onclick=()=>{localStorage.setItem("nd_rings","0");drawRanges();$("ringsToggle").checked=false};
-$("locateMe").onclick=()=>{if(!navigator.geolocation){$("geoStatus").textContent="تحديد الموقع غير مدعوم";return}$("geoStatus").textContent="بانتظار إذن الموقع…";navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],8);$("geoStatus").textContent="تم تحديد الموقع؛ جارٍ تحديث الطائرات حوله.";load(true,{lat:p.coords.latitude,lng:p.coords.longitude})},e=>$("geoStatus").textContent=e.message,{enableHighAccuracy:true,timeout:10000})};
-$("shareView").onclick=async()=>{const u=new URL(location.href);u.searchParams.set("lat",map.getCenter().lat.toFixed(4));u.searchParams.set("lon",map.getCenter().lng.toFixed(4));u.searchParams.set("z",map.getZoom());if(selected)u.searchParams.set("icao",selected);try{await navigator.clipboard.writeText(u.toString());$("geoStatus").textContent="تم نسخ الرابط"}catch(e){$("geoStatus").textContent=u.toString()}};
-$("saveFilter").onclick=()=>{localStorage.setItem("nd_saved_filter",JSON.stringify(filter));$("bookmarkList").textContent="حُفظت الفلاتر محليًا."};
-$("loadFilter").onclick=()=>{try{filter=JSON.parse(localStorage.getItem("nd_saved_filter"));render();renderContent("filters")}catch(e){$("bookmarkList").textContent="لا توجد فلاتر محفوظة."}};
-$("showBookmarks").onclick=()=>{const b=JSON.parse(localStorage.getItem("nd_bookmarks")||"[]");$("bookmarkList").innerHTML=b.map(id=>'<div class="row">'+esc(id)+' <button class="btn" data-goto="'+esc(id)+'">انتقل</button></div>').join("")||"لا توجد مفضلة.";c.querySelectorAll("[data-goto]").forEach(x=>x.onclick=()=>window.ND.select(x.dataset.goto))};
-$("wxLoad").onclick=loadWeatherAtCenter;$("radarToggle").onclick=toggleWeatherRadar;$("metarLoad").onclick=()=>loadMetarTaf($("wxAirport").value);
-}
-async function loadWeatherAtCenter(){const c=map.getCenter(),box=$("wxResult");box.textContent="جارٍ جلب الطقس…";try{const u="https://api.open-meteo.com/v1/forecast?latitude="+c.lat.toFixed(3)+"&longitude="+c.lng.toFixed(3)+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_days=1&timezone=auto";const r=await fetch(u);if(!r.ok)throw Error("HTTP "+r.status);const d=await r.json(),v=d.current;box.innerHTML='<b>الطقس عند مركز الخريطة</b><div class="pgrid">'+[["الحرارة",v.temperature_2m+" °C"],["المحسوسة",v.apparent_temperature+" °C"],["الرطوبة",v.relative_humidity_2m+"%"],["الغيوم",v.cloud_cover+"%"],["الرياح",v.wind_speed_10m+" كم/س"],["اتجاه الرياح",v.wind_direction_10m+"°"],["الهبات",v.wind_gusts_10m+" كم/س"],["الضغط",v.pressure_msl+" hPa"],["الهطول",v.precipitation+" mm"]].map(x=>'<div class="pitem"><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>').join("")+'</div><small class="muted">توقيت: '+esc(v.time)+' · طقس عام وليس بيانات تشغيلية.</small>'}catch(e){box.textContent="تعذر جلب الطقس: "+e.message}}
-let weatherRadarLayer=null;
-async function toggleWeatherRadar(){try{if(weatherRadarLayer){map.removeLayer(weatherRadarLayer);weatherRadarLayer=null;return}const r=await fetch("https://api.rainviewer.com/public/weather-maps.json");if(!r.ok)throw Error("تعذر الوصول إلى RainViewer");const d=await r.json(),frames=d.radar?.past||[];if(!frames.length)throw Error("لا توجد صور رادار حاليًا");const f=frames[frames.length-1];weatherRadarLayer=L.tileLayer(d.host+f.path+"/256/{z}/{x}/{y}/2/1_1.png",{tileSize:256,opacity:.58,maxNativeZoom:7,maxZoom:19,attribution:'Weather radar © <a href="https://www.rainviewer.com/">RainViewer</a>'}).addTo(map)}catch(e){status("رادار الطقس: "+e.message,"bad")}}
-async function loadMetarTaf(icao){const box=$("metarResult");box.textContent="جارٍ جلب تقارير "+icao+"…";try{const base="https://aqhnakkwrbntpjbihnvf.supabase.co/functions/v1/aircraft?kind=";const [mr,tr]=await Promise.all(["metar","taf"].map(k=>fetch(base+k+"&ids="+encodeURIComponent(icao),{headers:{apikey:"sb_publishable_5xqU0oJc7oVVFaplsQjC1A__5TJR4bq"}}).then(r=>r.json())));if(mr.error||tr.error)throw Error(mr.error||tr.error);const raw=x=>x.rawOb||x.rawTAF||x.raw_text||JSON.stringify(x);box.innerHTML='<div class="listitem"><b>METAR · '+esc(icao)+'</b><p>'+esc(mr.data?.length?raw(mr.data[0]):"لا يوجد تقرير متاح")+'</p></div><div class="listitem"><b>TAF · '+esc(icao)+'</b><p>'+esc(tr.data?.length?raw(tr.data[0]):"لا توجد نشرة متاحة")+'</p></div><small class="muted">المصدر AviationWeather.gov. راجع المصدر الرسمي قبل أي قرار تشغيلي.</small>'}catch(e){box.textContent="تعذر جلب METAR/TAF: "+e.message}}
-async function loadAircraftPhoto(id,container){container.insertAdjacentHTML("beforeend",'<div class="muted">جارٍ جلب الصورة…</div>');const box=container.lastElementChild;try{const key="nd_photo_"+id;let d=null;try{const v=JSON.parse(localStorage.getItem(key)||"null");if(v&&Date.now()-v.time<86400000)d=v.data}catch{}if(!d){const r=await fetch("https://api.planespotters.net/pub/photos/hex/"+encodeURIComponent(id));if(!r.ok)throw Error("HTTP "+r.status);d=await r.json();localStorage.setItem(key,JSON.stringify({time:Date.now(),data:d}))}const p=d.photos?.[0];box.innerHTML=p?'<a href="'+esc(p.link)+'" target="_blank" rel="noopener"><img src="'+esc(p.thumbnail_large?.src||p.thumbnail?.src||"")+'" style="width:100%;border-radius:8px;margin-top:7px"></a><small>Photo © '+esc(p.photographer||"المصور غير محدد")+' · Planespotters.net</small>':"لا توجد صورة متاحة."}catch(e){box.textContent="تعذر جلب الصورة: "+e.message}}
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://www.worldmonitor.app/dashboard" />
+    <meta name="twitter:title" content="Live World Map: Conflicts, Flights and Ships | World Monitor" />
+    <meta name="twitter:description" content="Real-time global intelligence: conflicts, markets, military, OSINT signals — live in 190+ countries; structural resilience ranked for 170 of 196 countries." />
+    <meta name="twitter:image" content="https://www.worldmonitor.app/favico/og-image.png" />
+    <meta name="twitter:site" content="@worldmonitorai" />
+    <meta name="twitter:creator" content="@worldmonitorai" />
 
-function stopPlay(){if(playTimer)clearInterval(playTimer);playTimer=null}
-function playPoint(){const id=$("playSelect").value,p=history[id]||[],idx=+$("playRange").value;if(!p[idx])return;const pt=p[idx];if(window.playMarker)map.removeLayer(window.playMarker);window.playMarker=L.circleMarker([pt.lat,pt.lon],{radius:8,color:"#fff",weight:2,fillColor:"#f0b64b",fillOpacity:1}).addTo(map).bindPopup(esc(pt.flight)+"<br>"+new Date(pt.time).toLocaleTimeString("ar-EG"));map.panTo([pt.lat,pt.lon])}
-function checkAlerts(){if(localStorage.getItem("nd_alerts")!=="1")return;const bounds=map.getBounds(),nowInside=new Set(aircraft.filter(a=>valid(a)&&bounds.contains([a.lat,a.lon])).map(a=>a.hex));if(!alertsInitialized){knownInside=nowInside;alertsInitialized=true;return}for(const id of nowInside)if(!knownInside.has(id)){const a=aircraft.find(x=>x.hex===id);if(a&&"Notification"in window&&Notification.permission==="granted")new Notification("NileDrive · طائرة جديدة",{body:callsign(a)+" · "+id})}knownInside=nowInside}
-async function load(manual=false,centerOverride=null){if(loading)return;const center=centerOverride||map.getCenter(),lat=center.lat,lon=center.lng;const now=Date.now();if(!manual&&lastFetchTime&&now-lastFetchTime<30000)return;if(lastCenter&&Math.abs(lastCenter.lat-lat)<.45&&Math.abs(lastCenter.lon-lon)<.45&&!manual&&aircraft.length)return;if(lastFetchTime&&now-lastFetchTime<175000&&lastCenter&&(Math.abs(lastCenter.lat-lat)>.45||Math.abs(lastCenter.lon-lon)>.45)){status("تم تأجيل الاستعلام لتقليل استهلاك حصة مزود البيانات؛ حاول بعد قليل");return}
-loading=true;$("refreshBtn").disabled=true;if(manual)status("جارٍ تحديث الطائرات حول مركز الخريطة…");const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
-try{const url=API+"?lat="+encodeURIComponent(lat.toFixed(2))+"&lon="+encodeURIComponent(lon.toFixed(2))+"&radius=250";const res=await fetch(url,{headers:{apikey:API_KEY,Accept:"application/json"},signal:ctrl.signal,cache:"no-store"});const data=await res.json().catch(()=>({}));if(!res.ok||!data.ok)throw Error(data.error||"HTTP "+res.status);if(!Array.isArray(data.aircraft))throw Error("تنسيق بيانات غير صالح");aircraft=data.aircraft.filter(valid);addHistory(aircraft);try{localStorage.setItem("nd_history",JSON.stringify(history))}catch(e){}render();if(selected){const picked=aircraft.find(a=>a.hex.toLowerCase()===selected);if(picked){map.setView([picked.lat,picked.lon],9);markers.get(selected)?.openPopup()}}lastFetched=Date.now();lastFetchTime=Date.now();cacheAgeAtReceipt=num(data.cache_age_seconds);lastCenter={lat,lon};const age=num(data.cache_age_seconds);status(data.stale?"المصدر متوقف مؤقتًا · بيانات محفوظة منذ "+Math.floor(age/60)+" دقيقة":data.cached?"متصل · بيانات مخزنة مؤقتًا · عمرها "+age+" ثانية":"متصل · استلمنا "+aircraft.length+" طائرة من المصدر","ok");if(!aircraft.length)status("الاتصال ناجح، لا توجد طائرات مرصودة في النطاق حاليًا","wait");}catch(e){status("تعذر التحديث: "+e.message,"bad")}finally{clearTimeout(timer);loading=false;$("refreshBtn").disabled=false}}
-window.ND={select:id=>{selected=id;drawTrack(id);const p=history[id]||[];if(p.length)map.fitBounds(p.map(x=>[x.lat,x.lon]),{padding:[40,40]})}};
-$("panelBtn").onclick=()=>$("panel").classList.toggle("hidden");$("refreshBtn").onclick=()=>load(true);$("centerBtn").onclick=()=>{map.setView(EGYPT,6);load(true, {lat:EGYPT[0],lng:EGYPT[1]})};
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>renderContent(b.dataset.tab));
-$("searchForm").onsubmit=e=>{e.preventDefault();const q=$("searchInput").value.trim().toLowerCase();if(!q)return;const a=aircraft.find(x=>[x.flight,x.hex,x.r,x.t,x.ownOp].some(v=>String(v||"").toLowerCase().includes(q)));if(a){const m=markers.get(a.hex.toLowerCase());if(m){map.flyTo(m.getLatLng(),9,{duration:.7});m.openPopup()}else{filter.minAlt=0;filter.maxAlt=60000;filter.airline="";render();const mm=markers.get(a.hex.toLowerCase());if(mm){map.flyTo(mm.getLatLng(),9);mm.openPopup()}}}else status("لا توجد نتيجة ضمن بيانات الرصد الحالية")};
-let moveTimer;map.on("moveend",()=>{if(localStorage.getItem("nd_rings")==="1")drawRanges();clearTimeout(moveTimer);moveTimer=setTimeout(()=>{if(lastCenter&&(Math.abs(lastCenter.lat-map.getCenter().lat)>.45||Math.abs(lastCenter.lon-map.getCenter().lng)>.45))status("تغيرت منطقة الخريطة · اضغط تحديث لجلب بيانات النطاق الجديد")},400)});
-window.addEventListener("online",()=>load());document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});window.addEventListener("resize",()=>map.invalidateSize({pan:false}));
-try{const savedHistory=JSON.parse(localStorage.getItem("nd_history")||"{}");if(savedHistory&&typeof savedHistory==="object")history=savedHistory}catch(e){}const urlParams=new URLSearchParams(location.search);if(urlParams.has("lat")&&urlParams.has("lon")){const la=Number(urlParams.get("lat")),lo=Number(urlParams.get("lon"));if(Number.isFinite(la)&&Number.isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180)map.setView([la,lo],Math.min(14,Math.max(3,Number(urlParams.get("z"))||7)));}if(urlParams.has("icao"))selected=urlParams.get("icao").toLowerCase();renderAirports();renderContent("overview");initAds();setInterval(animateMarkers,1000);map.whenReady(()=>setTimeout(()=>map.invalidateSize({pan:false}),100));load();setInterval(()=>{if(!document.hidden&&navigator.onLine)load()},30000);
-})();
-</script></body></html>
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json" nonce="wm-static-bootstrap">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "@id": "https://www.worldmonitor.app/#software",
+      "name": "World Monitor",
+      "alternateName": [
+        "WorldMonitor",
+        "World Monitor App",
+        "WM Intelligence"
+      ],
+      "url": "https://www.worldmonitor.app/",
+      "description": "Free real-time global intelligence dashboard. Curated news feeds, conflict tracking, market data, shipping chokepoints, satellite passes and cyber signals fused into one live map of the world, with AI analysis layered on top.",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web, Windows, macOS, Linux, Android TV",
+      "publisher": {
+        "@id": "https://www.worldmonitor.app/#organization"
+      },
+      "isPartOf": {
+        "@id": "https://www.worldmonitor.app/#website"
+      },
+      "isBasedOn": {
+        "@id": "https://www.worldmonitor.app/#source"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Free",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://www.worldmonitor.app/pro#pricing",
+          "description": "Core dashboard panels, Global news feed, Earthquake & weather alerts, Every map layer except Resilience, 3 dashboard tabs, Open source: self-host it free with your own AI keys"
+        },
+        {
+          "@type": "Offer",
+          "name": "Pro Monthly",
+          "price": "39.99",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://www.worldmonitor.app/pro#pricing",
+          "description": "Everything in Free — panels, sources & followed countries uncapped, WM Analyst chat + AI stock analysis & backtesting, Cost-shock modelling & supply-chain stress tests, Intel memory — historical search, timelines & similar events, Physical metals divergence, minerals concentration & sovereign debt data, Scheduled AI digest + alert rules engine, Live World Monitor data inside ChatGPT, Claude Desktop & other AI clients (MCP, 50 calls/day), Custom widgets & 10 dashboards (vs 3), Desktop key for the desktop app (2 keys), Personal license, 1 named user",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "39.99",
+            "priceCurrency": "USD",
+            "billingDuration": "P1M"
+          }
+        },
+        {
+          "@type": "Offer",
+          "name": "Pro Annual",
+          "price": "359.99",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://www.worldmonitor.app/pro#pricing",
+          "description": "Everything in Free — panels, sources & followed countries uncapped, WM Analyst chat + AI stock analysis & backtesting, Cost-shock modelling & supply-chain stress tests, Intel memory — historical search, timelines & similar events, Physical metals divergence, minerals concentration & sovereign debt data, Scheduled AI digest + alert rules engine, Live World Monitor data inside ChatGPT, Claude Desktop & other AI clients (MCP, 50 calls/day), Custom widgets & 10 dashboards (vs 3), Desktop key for the desktop app (2 keys), Personal license, 1 named user",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "359.99",
+            "priceCurrency": "USD",
+            "billingDuration": "P1Y"
+          }
+        }
+      ],
+      "author": {
+        "@id": "https://www.worldmonitor.app/blog/authors/elie-habib/#person",
+        "@type": "Person",
+        "name": "Elie Habib"
+      },
+      "featureList": [
+        "Real-time conflict tracking (ACLED, UCDP)",
+        "Military ADS-B flight monitoring",
+        "Maritime AIS ship tracking and dark vessel detection",
+        "NASA FIRMS satellite fire detection",
+        "Nuclear installation and critical infrastructure mapping",
+        "Submarine cable and internet outage monitoring",
+        "GPS jamming zone detection",
+        "AI-powered intelligence synthesis and briefs",
+        "Country Instability Index (CII) scoring",
+        "Stock market, commodity, and crypto tracking",
+        "Earthquake and natural disaster alerts",
+        "Civil unrest and protest monitoring",
+        "Cyber threat and BGP anomaly detection",
+        "990 news and OSINT feed hosts from 1395 attributed providers across 1431 observed source hosts (ACLED, UCDP, NASA FIRMS, USGS, USPTO, FRED, IMF, BIS, OFAC, ECMWF, IAEA, WHO, OpenSky, ADS-B Exchange, and more)",
+        "28 language support with RTL"
+      ],
+      "screenshot": "https://www.worldmonitor.app/favico/og-image.png",
+      "sameAs": [
+        "https://github.com/koala73/worldmonitor",
+        "https://www.npmjs.com/package/worldmonitor",
+        "https://www.wikidata.org/wiki/Q141237754",
+        "https://claude.ai/directory/world-monitor",
+        "https://claude.ai/plugins/id/5c3272eb-b95f-45f5-ae17-8bfe98582990%40anthropic-plugin-directory",
+        "https://x.com/worldmonitorai",
+        "https://www.youtube.com/@WorldMonitorai",
+        "https://www.wired.com/story/world-monitor-elie-habib/",
+        "https://www.g2.com/products/world-monitor/reviews",
+        "https://www.capterra.com/p/10304558/World-Monitor/",
+        "https://www.getapp.com/all-software/a/world-monitor/",
+        "https://www.softwareadvice.com/product/811884-World-Monitor/",
+        "https://alternativeto.net/software/worldmonitor/about/",
+        "https://www.producthunt.com/products/world-monitor",
+        "https://sourceforge.net/software/product/World-Monitor/",
+        "https://slashdot.org/software/p/World-Monitor/"
+      ],
+      "keywords": "OSINT dashboard, geopolitical monitoring, real-time intelligence, conflict tracker, threat intelligence, ADS-B tracking, AIS ship tracking, global risk monitoring, situational awareness"
+    }
+    </script>
+
+    <script type="application/ld+json" nonce="wm-static-bootstrap">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": "https://www.worldmonitor.app/dashboard#webpage",
+      "url": "https://www.worldmonitor.app/dashboard",
+      "name": "World Monitor — Real-Time Global Intelligence Dashboard",
+      "description": "Open-source real-time global intelligence dashboard aggregating conflicts, military movements, markets, infrastructure, and geopolitical data.",
+      "isPartOf": {
+        "@id": "https://www.worldmonitor.app/#website"
+      },
+      "publisher": {
+        "@id": "https://www.worldmonitor.app/#organization"
+      },
+      "mainEntity": {
+        "@id": "https://www.worldmonitor.app/#software"
+      },
+      "breadcrumb": {
+        "@id": "https://www.worldmonitor.app/dashboard#breadcrumb"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": ["h1", ".app-seo-summary"]
+      }
+    }
+    </script>
+
+    <script type="application/ld+json" nonce="wm-static-bootstrap">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "@id": "https://www.worldmonitor.app/dashboard#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "World Monitor",
+          "item": "https://www.worldmonitor.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Dashboard",
+          "item": "https://www.worldmonitor.app/dashboard"
+        }
+      ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://www.worldmonitor.app/#website",
+      "name": "World Monitor",
+      "alternateName": "WorldMonitor",
+      "url": "https://www.worldmonitor.app/",
+      "description": "Real-time global intelligence dashboard — live news, markets, military tracking, infrastructure monitoring, and geopolitical data.",
+      "publisher": {
+        "@id": "https://www.worldmonitor.app/#organization"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://www.worldmonitor.app/dashboard?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      },
+      "inLanguage": "en"
+    }
+    </script>
+
+    <!--
+      Umami Analytics loads from the SPA after first paint/idle (not the document
+      head) so a slow/down abacus origin cannot contend with the initial dashboard
+      shell. Script src, website id, and the data-domains allowlist now live
+      in src/services/analytics.ts (UMAMI_DOMAINS) — the single source of truth.
+    -->
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="96x96" href="/favico/android-chrome-96x96.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favico/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favico/favicon-16x16.png" />
+    <link rel="icon" type="image/x-icon" href="/favico/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favico/apple-touch-icon.png" />
+
+
+    <!-- Theme: apply stored preference before first paint to prevent FOUC. -->
+    <script data-wm-map-prepaint>(function(){var mapCollapsed=false;try{mapCollapsed=localStorage.getItem('mobile-map-collapsed')==='true';}catch(e){}if(mapCollapsed)document.documentElement.classList.add('wm-map-collapsed');else document.documentElement.classList.remove('wm-map-collapsed');try{var mapCol=parseFloat(localStorage.getItem('map-col-width'));if(isFinite(mapCol))document.documentElement.style.setProperty('--wm-skeleton-map-col',Math.min(Math.max(mapCol,10),75)+'%');if(localStorage.getItem('map-side')==='right')document.documentElement.classList.add('wm-map-right');}catch(e){}})()</script>
+    <script data-wm-prepaint>(function(){try{var h=location.hostname;var v;if(h.startsWith('happy.'))v='happy';else if(h.startsWith('tech.'))v='tech';else if(h.startsWith('finance.'))v='finance';else if(h.startsWith('commodity.'))v='commodity';else if(h.startsWith('energy.'))v='energy';if(!v&&(h==='localhost'||h==='127.0.0.1'||'__TAURI_INTERNALS__' in window))v=localStorage.getItem('worldmonitor-variant');if(v)document.documentElement.dataset.variant=v;else document.documentElement.removeAttribute('data-variant');var t=localStorage.getItem('worldmonitor-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;}else if(v==='happy'){document.documentElement.dataset.theme='light';}else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches){document.documentElement.dataset.theme='light';}var mapCollapsed=localStorage.getItem('mobile-map-collapsed')==='true';if(mapCollapsed)document.documentElement.classList.add('wm-map-collapsed');var dismissKey='wm-pro-banner-launched-dismissed';var legacyDismissKey='wm-pro-banner-dismissed';localStorage.removeItem(legacyDismissKey);var ts=Number(localStorage.getItem(dismissKey)||0);var dismissed=ts>0&&Date.now()-ts<=604800000;if(ts>0&&!dismissed)localStorage.removeItem(dismissKey);var promoUntil=Number(localStorage.getItem('wm-pro-banner-promo-until')||0);if(Date.now()<promoUntil&&localStorage.getItem('wm-pro-banner-lapsed')!=='1')dismissed=Date.now()<Number(localStorage.getItem('wm-pro-banner-promo-dismissed-until')||0);var entitledHint=localStorage.getItem('wm-entitlement-hint')==='pro';if(window.self===window.top&&!dismissed&&!entitledHint)document.documentElement.classList.add('wm-pro-banner-reserved');}catch(e){}document.documentElement.classList.add('no-transition');document.documentElement.classList.add('js');})()</script>
+    <!-- Critical CSS: inline skeleton visible before JS boots -->
+    <style>
+      :root{--wm-pro-banner-slot-height:40px;--dashboard-panel-row-min:200px;--dashboard-panel-row-max:380px;--dashboard-grid-gap:4px;--dashboard-first-grid-reservation:calc(var(--dashboard-panel-row-min) + var(--dashboard-panel-row-min) + var(--dashboard-grid-gap))}
+      html,body{margin:0;height:100%;width:100%;overflow:hidden;background:#0a0a0a}
+      html.wm-pro-banner-reserved #app::before{content:'';display:block;height:var(--wm-pro-banner-slot-height);flex:0 0 var(--wm-pro-banner-slot-height);background:#141414;border-bottom:1px solid #2a2a2a;box-sizing:border-box}
+      html.wm-pro-banner-reserved.wm-layout-hydrated #app::before{content:none;display:none}
+      .pro-banner-slot{flex:0 0 auto;min-height:0;box-sizing:border-box}
+      html.wm-pro-banner-reserved .pro-banner-slot{min-height:var(--wm-pro-banner-slot-height)}
+      .pro-banner-slot .pro-banner{box-sizing:border-box;min-height:var(--wm-pro-banner-slot-height);width:100%}
+      #country-deep-dive-panel.country-deep-dive[aria-hidden="true"]{position:fixed;top:0;right:0;width:430px;height:100vh;visibility:hidden;z-index:5000;box-sizing:border-box;transform:translateX(calc(100% + 30px));contain:layout paint}
+      @media (max-width:767px){#country-deep-dive-panel.country-deep-dive[aria-hidden="true"]{width:100vw;transform:translateX(100%)}}
+      [data-theme="light"].wm-pro-banner-reserved #app::before{background:#fff;border-bottom-color:#d4d4d4}
+      [data-variant="happy"].wm-pro-banner-reserved #app::before{background:#fff;border-bottom-color:#DDD9CF}
+      [data-variant="happy"][data-theme="dark"].wm-pro-banner-reserved #app::before{background:#222E3E;border-bottom-color:#344050}
+      html:not(.js),html:not(.js) body{height:auto;min-height:100%;overflow:auto}
+      html:not(.js) #app .skeleton-shell{display:none}
+      .app-heading,.app-seo-summary{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+      .app-seo-summary p{margin:0}
+      .dashboard-noscript{max-width:760px;margin:0 auto;padding:48px 24px;color:#e5e7eb;background:#0a0a0a;font:16px/1.6 system-ui,sans-serif}
+      .dashboard-noscript h2{margin:0 0 12px;color:#f9fafb;font-size:28px;line-height:1.2}
+      .dashboard-noscript p{margin:0 0 18px;color:#d1d5db}
+      .dashboard-noscript ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;margin:0;padding-left:20px}
+      .dashboard-noscript a{color:#4ade80;text-underline-offset:3px}
+
+      /* ---------- skeleton shell (dark default) ---------- */
+      .skeleton-shell{display:flex;flex-direction:column;height:100vh;background:#0a0a0a;font-family:'SF Mono','Monaco','Cascadia Code','Fira Code','DejaVu Sans Mono','Liberation Mono',monospace;overflow:hidden}
+      .skeleton-shell *{box-sizing:border-box}
+      html.wm-pro-banner-reserved .skeleton-shell{height:calc(100vh - var(--wm-pro-banner-slot-height))}
+      .skeleton-header{display:flex;align-items:center;justify-content:space-between;height:40px;padding:8px 16px;background:#141414;border-bottom:1px solid #2a2a2a;flex-shrink:0}
+      .skeleton-header-left{display:flex;align-items:center;gap:12px}
+      .skeleton-header-right{display:flex;align-items:center;gap:12px}
+      .skeleton-brand{display:flex;align-items:center;gap:8px;margin:0;color:#f5f5f5;font-size:14px;line-height:1;font-weight:800}
+      .skeleton-brand-mark{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid #2f8f68;border-radius:50%;color:#4ade80;font-size:12px;line-height:1}
+      .skeleton-brand-mark::after{content:"W"}
+      .skeleton-kicker{color:#9ca3af;font-size:11px;line-height:1;white-space:nowrap}
+      .skeleton-chip{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border:1px solid #2a2a2a;border-radius:4px;color:#d1d5db;background:#181818;font-size:11px;line-height:1;white-space:nowrap}
+      .skeleton-chip.live{color:#86efac;border-color:#14532d;background:#062317}
+      .skeleton-pill{height:24px;border-radius:4px;background:#1e1e1e}
+      .skeleton-dot{width:8px;height:8px;border-radius:50%;background:#0f5040}
+      .skeleton-tabs{height:36px;background:#141414;border-bottom:1px solid #2a2a2a;flex-shrink:0}
+      .skeleton-main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#0a0a0a}
+      .skeleton-map{height:50vh;min-height:350px;border:1px solid #2a2a2a;background:#020a08;display:flex;flex-direction:column;flex-shrink:0}
+      .skeleton-map-bar{height:32px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px;background:#141414;border-bottom:1px solid #2a2a2a}
+      .skeleton-section-label{color:#f5f5f5;font-size:12px;line-height:1;font-weight:700;white-space:nowrap}
+      .skeleton-section-note{color:#9ca3af;font-size:11px;line-height:1;white-space:nowrap}
+      .skeleton-map-body{flex:1;position:relative;overflow:hidden}
+      .skeleton-map-body::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,#0a2a20 0%,#020a08 100%);opacity:.5}
+      .skeleton-map-content{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;max-width:560px;margin:32px;padding:22px;border:1px solid rgba(74,222,128,.24);background:rgba(5,12,10,.78);box-shadow:0 18px 60px rgba(0,0,0,.24)}
+      .skeleton-map-eyebrow{margin:0;color:#86efac;font-size:12px;line-height:1.2;font-weight:700}
+      .skeleton-map-title{margin:0;color:#f8fafc;font-size:28px;line-height:1.12;font-weight:800}
+      .skeleton-map-copy{margin:0;max-width:52ch;color:#d1d5db;font-size:14px;line-height:1.5}
+      .skeleton-map-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+      .skeleton-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));grid-auto-flow:row dense;grid-auto-rows:minmax(var(--dashboard-panel-row-min),var(--dashboard-panel-row-max));gap:var(--dashboard-grid-gap);padding:var(--dashboard-grid-gap);align-content:start}
+      .skeleton-panel{height:100%;min-height:var(--dashboard-panel-row-min);background:#141414;border:1px solid #2a2a2a;border-radius:0;display:flex;flex-direction:column}
+      .skeleton-panel:first-child{grid-column:span 2;grid-row:span 2;min-height:var(--dashboard-first-grid-reservation)}
+      .skeleton-panel-header{height:36px;display:flex;align-items:center;padding:0 12px;border-bottom:1px solid #1a1a1a}
+      .skeleton-panel-title{margin:0;color:#f5f5f5;font-size:12px;line-height:1;font-weight:700}
+      .skeleton-panel-body{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px}
+      .skeleton-panel-kicker{margin:0;color:#86efac;font-size:11px;line-height:1.3;font-weight:700}
+      .skeleton-panel-copy{margin:0;color:#d1d5db;font-size:13px;line-height:1.45}
+      .skeleton-panel[data-shell-brief] .skeleton-panel-body{overflow:hidden}
+      .skeleton-panel-copy.skeleton-panel-brief{color:#f3f4f6;font-size:15px;line-height:1.55}
+      .skeleton-panel[data-shell-headlines] .skeleton-panel-body{display:block;padding:8px;overflow:hidden}
+      .skeleton-panel .item{padding:8px 0;border-bottom:1px solid #2a2a2a}
+      .skeleton-panel .item-source{margin-bottom:4px;color:#888;font-size:9px;letter-spacing:.5px;text-transform:uppercase}
+      .skeleton-panel .item-title{display:block;color:#e8e8e8;font-size:12px;line-height:1.4}
+      .skeleton-panel .item-snippet{margin-top:3px;color:#888;font-size:11px;line-height:1.4}
+      .skeleton-panel-metric{display:flex;align-items:baseline;gap:8px;margin-top:auto;color:#f8fafc}
+      .skeleton-panel-metric strong{font-size:26px;line-height:1;font-weight:800}
+      .skeleton-panel-metric span{color:#9ca3af;font-size:11px;line-height:1.2}
+      .skeleton-line{height:14px;border-radius:4px;background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.05) 75%);background-size:200% 100%;animation:skel-shimmer 1.5s infinite}
+      .skeleton-line.w75{width:75%}.skeleton-line.w60{width:60%}.skeleton-line.w50{width:50%}.skeleton-line.w85{width:85%}.skeleton-line.w40{width:40%}
+
+      @keyframes skel-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+      @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+      /* ---------- skeleton shell (light theme) ---------- */
+      [data-theme="light"] .skeleton-shell{background:#f8f9fa}
+      [data-theme="light"] .skeleton-header{background:#fff;border-bottom-color:#d4d4d4}
+      [data-theme="light"] .skeleton-brand{color:#111827}
+      [data-theme="light"] .skeleton-kicker{color:#4b5563}
+      [data-theme="light"] .skeleton-chip{color:#374151;background:#f7f7f7;border-color:#d4d4d4}
+      [data-theme="light"] .skeleton-chip.live{color:#166534;background:#dcfce7;border-color:#86efac}
+      [data-theme="light"] .skeleton-pill{background:#f0f0f0}
+      [data-theme="light"] .skeleton-dot{background:#16a34a}
+      [data-theme="light"] .skeleton-tabs{background:#fff;border-bottom-color:#d4d4d4}
+      [data-theme="light"] .skeleton-main{background:#f8f9fa}
+      [data-theme="light"] .skeleton-map{border-color:#d4d4d4;background:#e8f0f8}
+      [data-theme="light"] .skeleton-map-bar{background:#fff;border-bottom-color:#d4d4d4}
+      [data-theme="light"] .skeleton-section-label{color:#111827}
+      [data-theme="light"] .skeleton-section-note{color:#4b5563}
+      [data-theme="light"] .skeleton-map-body::after{background:radial-gradient(ellipse 60% 50% at 50% 50%,#b0c8d8 0%,#e8f0f8 100%)}
+      [data-theme="light"] .skeleton-map-content{border-color:rgba(22,101,52,.2);background:rgba(255,255,255,.86);box-shadow:0 18px 60px rgba(15,23,42,.12)}
+      [data-theme="light"] .skeleton-map-eyebrow{color:#166534}
+      [data-theme="light"] .skeleton-map-title{color:#111827}
+      [data-theme="light"] .skeleton-map-copy{color:#374151}
+      [data-theme="light"] .skeleton-panel{background:#fff;border-color:#d4d4d4}
+      [data-theme="light"] .skeleton-panel-header{border-bottom-color:#e8e8e8}
+      [data-theme="light"] .skeleton-panel-title{color:#111827}
+      [data-theme="light"] .skeleton-panel-kicker{color:#166534}
+      [data-theme="light"] .skeleton-panel-copy{color:#374151}
+      [data-theme="light"] .skeleton-panel-copy.skeleton-panel-brief{color:#111827}
+      [data-theme="light"] .skeleton-panel .item{border-bottom-color:#d4d4d4}
+      [data-theme="light"] .skeleton-panel .item-source,[data-theme="light"] .skeleton-panel .item-snippet{color:#6b6b6b}
+      [data-theme="light"] .skeleton-panel .item-title{color:#1a1a1a}
+      [data-theme="light"] .skeleton-panel-metric{color:#111827}
+      [data-theme="light"] .skeleton-panel-metric span{color:#4b5563}
+      [data-theme="light"] .skeleton-line{background:linear-gradient(90deg,rgba(0,0,0,.04) 25%,rgba(0,0,0,.08) 50%,rgba(0,0,0,.04) 75%);background-size:200% 100%;animation:skel-shimmer 1.5s infinite}
+
+      /* ---------- skeleton shell (happy variant — light) ---------- */
+      [data-variant="happy"] .skeleton-shell{background:#FAFAF5;font-family:'Nunito',system-ui,sans-serif}
+      [data-variant="happy"] .skeleton-header{background:#FFFFFF;border-bottom-color:#DDD9CF}
+      [data-variant="happy"] .skeleton-brand{color:#24301f}
+      [data-variant="happy"] .skeleton-brand-mark{border-color:#6B8F5E;color:#6B8F5E}
+      [data-variant="happy"] .skeleton-kicker{color:#64705d}
+      [data-variant="happy"] .skeleton-chip{color:#3f4f36;background:#F2EFE8;border-color:#DDD9CF;border-radius:8px}
+      [data-variant="happy"] .skeleton-chip.live{color:#2f612e;background:#eef6e9;border-color:#b9cda8}
+      [data-variant="happy"] .skeleton-pill{background:#F2EFE8;border-radius:8px}
+      [data-variant="happy"] .skeleton-dot{background:#6B8F5E}
+      [data-variant="happy"] .skeleton-tabs{background:#FFFFFF;border-bottom-color:#DDD9CF}
+      [data-variant="happy"] .skeleton-main{background:#FAFAF5}
+      [data-variant="happy"] .skeleton-map{border-color:#DDD9CF;background:#D4E6EC;border-radius:14px}
+      [data-variant="happy"] .skeleton-map-bar{background:#FFFFFF;border-bottom-color:#DDD9CF}
+      [data-variant="happy"] .skeleton-section-label{color:#24301f}
+      [data-variant="happy"] .skeleton-section-note{color:#64705d}
+      [data-variant="happy"] .skeleton-map-body::after{background:radial-gradient(ellipse 60% 50% at 50% 50%,#B9CDA8 0%,#D4E6EC 100%);opacity:.3}
+      [data-variant="happy"] .skeleton-map-content{border-color:rgba(107,143,94,.24);background:rgba(255,255,255,.84);box-shadow:0 18px 60px rgba(61,80,50,.12);border-radius:12px}
+      [data-variant="happy"] .skeleton-map-eyebrow{color:#4f7f3f}
+      [data-variant="happy"] .skeleton-map-title{color:#24301f}
+      [data-variant="happy"] .skeleton-map-copy{color:#3f4f36}
+      [data-variant="happy"] .skeleton-panel{background:#FFFFFF;border-color:#DDD9CF;border-radius:14px}
+      [data-variant="happy"] .skeleton-panel-header{border-bottom-color:#EBE8E0}
+      [data-variant="happy"] .skeleton-panel-title{color:#24301f}
+      [data-variant="happy"] .skeleton-panel-kicker{color:#4f7f3f}
+      [data-variant="happy"] .skeleton-panel-copy{color:#3f4f36}
+      [data-variant="happy"] .skeleton-panel-metric{color:#24301f}
+      [data-variant="happy"] .skeleton-panel-metric span{color:#64705d}
+      [data-variant="happy"] .skeleton-line{background:linear-gradient(90deg,rgba(107,143,94,.06) 25%,rgba(107,143,94,.12) 50%,rgba(107,143,94,.06) 75%);background-size:200% 100%;animation:skel-shimmer 1.5s infinite}
+
+      /* ---------- skeleton shell (happy variant — dark) ---------- */
+      [data-variant="happy"][data-theme="dark"] .skeleton-shell{background:#1A2332}
+      [data-variant="happy"][data-theme="dark"] .skeleton-header{background:#222E3E;border-bottom-color:#344050}
+      [data-variant="happy"][data-theme="dark"] .skeleton-brand{color:#F7FAF3}
+      [data-variant="happy"][data-theme="dark"] .skeleton-kicker{color:#B9C4B0}
+      [data-variant="happy"][data-theme="dark"] .skeleton-chip{color:#E7EDE0;background:#2A3848;border-color:#344050}
+      [data-variant="happy"][data-theme="dark"] .skeleton-chip.live{color:#C9F2B8;background:#243A2D;border-color:#456449}
+      [data-variant="happy"][data-theme="dark"] .skeleton-pill{background:#2A3848}
+      [data-variant="happy"][data-theme="dark"] .skeleton-dot{background:#8BAF7A}
+      [data-variant="happy"][data-theme="dark"] .skeleton-tabs{background:#222E3E;border-bottom-color:#344050}
+      [data-variant="happy"][data-theme="dark"] .skeleton-main{background:#1A2332}
+      [data-variant="happy"][data-theme="dark"] .skeleton-map{border-color:#344050;background:#16202E}
+      [data-variant="happy"][data-theme="dark"] .skeleton-map-bar{background:#222E3E;border-bottom-color:#344050}
+      [data-variant="happy"][data-theme="dark"] .skeleton-section-label{color:#F7FAF3}
+      [data-variant="happy"][data-theme="dark"] .skeleton-section-note{color:#B9C4B0}
+      [data-variant="happy"][data-theme="dark"] .skeleton-map-body::after{background:radial-gradient(ellipse 60% 50% at 50% 50%,#2D4035 0%,#16202E 100%);opacity:.3}
+      [data-variant="happy"][data-theme="dark"] .skeleton-map-content{border-color:rgba(139,175,122,.24);background:rgba(24,33,45,.82);box-shadow:0 18px 60px rgba(0,0,0,.24)}
+      [data-variant="happy"][data-theme="dark"] .skeleton-map-eyebrow{color:#C9F2B8}
+      [data-variant="happy"][data-theme="dark"] .skeleton-map-title{color:#F7FAF3}
+      [data-variant="happy"][data-theme="dark"] .skeleton-map-copy{color:#E7EDE0}
+      [data-variant="happy"][data-theme="dark"] .skeleton-panel{background:#222E3E;border-color:#344050}
+      [data-variant="happy"][data-theme="dark"] .skeleton-panel-header{border-bottom-color:#283545}
+      [data-variant="happy"][data-theme="dark"] .skeleton-panel-title{color:#F7FAF3}
+      [data-variant="happy"][data-theme="dark"] .skeleton-panel-kicker{color:#C9F2B8}
+      [data-variant="happy"][data-theme="dark"] .skeleton-panel-copy{color:#E7EDE0}
+      [data-variant="happy"][data-theme="dark"] .skeleton-panel-metric{color:#F7FAF3}
+      [data-variant="happy"][data-theme="dark"] .skeleton-panel-metric span{color:#B9C4B0}
+      [data-variant="happy"][data-theme="dark"] .skeleton-line{background:linear-gradient(90deg,rgba(139,175,122,.05) 25%,rgba(139,175,122,.10) 50%,rgba(139,175,122,.05) 75%);background-size:200% 100%;animation:skel-shimmer 1.5s infinite}
+
+      @media (max-width:768px){
+        .skeleton-header{height:45px;padding:6px 10px;gap:8px}
+        .skeleton-header-left,.skeleton-header-right{gap:8px;min-width:0}
+        .skeleton-kicker,.skeleton-section-note{display:none}
+        .skeleton-chip{padding:0 6px;font-size:10px}
+        /* Mirror the real mobile map strip (.map-section @ max-width:768px in
+           main.css): 32% of the viewport, so the first content panel is on the
+           first screen (#10457). The skeleton must reserve the same height as the
+           hydrated map or #panelsGrid shifts on the skeleton->app swap (#4580 item a).
+           Keep the 32vh fallback first for pre-dvh browsers, same order as the real rule. */
+        .skeleton-map{height:32vh;height:calc(100dvh * 0.32);min-height:220px;max-height:100dvh}
+        /* Match .main-content .map-section.collapsed: users who collapsed the mobile
+           map previously should not reserve the expanded map before hydration. */
+        html.wm-map-collapsed .skeleton-map{height:auto;min-height:0;max-height:none}
+        /* The hydrated collapsed map keeps its 47px header plus the section borders.
+           Hide the loading card too: otherwise its intrinsic height still shifts panels. */
+        html.wm-map-collapsed .skeleton-map-bar{height:47px}
+        html.wm-map-collapsed .skeleton-map-body{display:none}
+        /* #5159 NOTE: do NOT try to pre-paint-collapse the REAL .map-section from
+           here. main.css sets its expanded height with !important inside a cascade
+           layer, and for !important declarations LAYERED beats UNLAYERED — the
+           inverse of the normal-declaration rule this critical CSS relies on. The
+           real section is instead CREATED with .collapsed already present
+           (panel-layout.ts renderLayout template), so the runtime rule applies from
+           its first frame. */
+        .skeleton-map-content{max-width:calc(100% - 24px);margin:12px;padding:16px}
+        .skeleton-map-title{font-size:22px;line-height:1.15}
+        .skeleton-map-copy{font-size:13px;line-height:1.42}
+        /* The hydrated phone layout puts the analyst strip (45px) and the sticky
+           chip nav (49px) between the map and the panels, and pads the panel
+           column by 8px. Reserve both or the first panel lands 98px lower at the
+           skeleton->app swap. */
+        .skeleton-grid{grid-template-columns:1fr;margin-top:94px;padding:8px;gap:8px}
+        .skeleton-panel:first-child{grid-column:span 1;grid-row:span 1;min-height:var(--dashboard-panel-row-min)}
+        .skeleton-panel:nth-child(n+5){display:none}
+      }
+      /* Mirror the hydrated split layout (.main-content @ min-width:1440px in
+         main.css): map column beside the panel column, above the 28px footer.
+         Stacked, the skeleton showed a full-width map over the panels and the
+         swap moved both. The map prepaint script carries a saved map width
+         (--wm-skeleton-map-col, clamped to MAP_COL_MIN/MAX_PERCENT) and a saved
+         right-side map (html.wm-map-right). tests/skeleton-app-footprint-parity.test.mjs
+         pins the track list to the app rule. */
+      @media (min-width:1440px){
+        .skeleton-main{display:grid;grid-template-columns:min(max(var(--wm-skeleton-map-col,60%),220px),calc(100% - 306px)) 6px 1fr;grid-template-rows:minmax(0,1fr);margin-bottom:28px;padding-bottom:4px}
+        .skeleton-map{grid-column:1;grid-row:1;height:auto;min-height:0}
+        .skeleton-grid{grid-column:3;grid-row:1;min-height:0;overflow:hidden;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+        html.wm-map-right .skeleton-main{grid-template-columns:1fr 6px min(max(var(--wm-skeleton-map-col,60%),220px),calc(100% - 306px))}
+        html.wm-map-right .skeleton-map{grid-column:3}
+        html.wm-map-right .skeleton-grid{grid-column:1}
+      }
+    </style>
+
+    <!-- Preconnect: critical first-paint origins.
+         api.worldmonitor.app: credentialed CORS (runtime.ts defaults
+         credentials: 'include') — must use `use-credentials` so the
+         pre-opened socket lands in the same connection pool as the
+         credentialed fetches. Sentry and Clerk are deferred by their
+         runtime loaders, so they intentionally do not get head preconnects. -->
+    <link rel="preconnect" href="https://api.worldmonitor.app" crossorigin="use-credentials">
+
+    <!-- Preconnect: map tiles + assets -->
+    <link rel="preconnect" href="https://maps.worldmonitor.app" crossorigin>
+
+    <!-- Variant/locale fonts are narrowed and loaded after the dashboard paints. -->
+  </head>
+  <body>
+    <h1 class="app-heading">World Monitor — Real-Time Global Intelligence Dashboard</h1>
+    <section class="app-seo-summary">
+      <p>World Monitor is the full-spectrum real-time global intelligence dashboard: one browser workspace that combines geopolitical conflict tracking, military and civil aviation, maritime AIS, undersea cable and infrastructure maps, markets, climate hazards, cyber signals, and open-source news into a single live situation picture. Analysts, journalists, researchers, and operators use it to see how distant events connect before they harden into headlines.</p>
+      <p>On the map you can follow conflict zones and protest activity alongside earthquake and wildfire alerts, power-outage clusters, and strategic infrastructure such as military bases, nuclear facilities, and subsea cables. Aviation layers surface military and commercial flights; maritime layers track ships through chokepoints and high-risk waters. Country deep-dives open resilience, risk, and source-backed context for more than 190 states without leaving the dashboard.</p>
+      <p>Market and prediction panels sit beside the geospatial view so price moves, central-bank signals, commodities, and prediction-market odds can be read against the same map context that shows tankers, jets, and crisis corridors. Government-spending and macro indicators help separate noise from policy-relevant shifts. The goal is not another news feed — it is a continuously updating OSINT workbench with auditable upstream sources.</p>
+      <p>Reference surfaces outside the live map keep the same evidence standard: country intelligence pages, maritime chokepoint briefs, crisis trackers, live tools, research reports, and an audited source catalog. Agents and developers can also use the MCP server and REST API documented on the site. World Monitor is open source and free to start; Pro unlocks deeper analysis without hiding the core map. Specialized sibling monitors focus on tech, finance, commodities, energy infrastructure, and constructive global progress; this full dashboard remains the canonical geopolitics and multi-domain intelligence surface at www.worldmonitor.app/dashboard for humans and crawlers alike.</p>
+      <p>If you need a single citeable URL for multi-domain situation awareness — conflicts, markets, flights, ships, infrastructure, and climate hazards together — use this full dashboard rather than a specialized sibling. That separation is intentional: tech, finance, commodity, energy, and happy monitors carry their own summaries so crawlers do not treat six shells as near-duplicates.</p>
+    </section>
+    <noscript>
+      <main id="dashboard-noscript" class="dashboard-noscript">
+        <h2>World Monitor requires JavaScript for the live map</h2>
+        <p>World Monitor is the full-spectrum real-time global intelligence dashboard: one browser workspace that combines geopolitical conflict tracking, military and civil aviation, maritime AIS, undersea cable and infrastructure maps, markets, climate hazards, cyber signals, and open-source news into a single live situation picture. Analysts, journalists, researchers, and operators use it to see how distant events connect before they harden into headlines.</p>
+        <p>On the map you can follow conflict zones and protest activity alongside earthquake and wildfire alerts, power-outage clusters, and strategic infrastructure such as military bases, nuclear facilities, and subsea cables. Aviation layers surface military and commercial flights; maritime layers track ships through chokepoints and high-risk waters. Country deep-dives open resilience, risk, and source-backed context for more than 190 states without leaving the dashboard.</p>
+        <p>Market and prediction panels sit beside the geospatial view so price moves, central-bank signals, commodities, and prediction-market odds can be read against the same map context that shows tankers, jets, and crisis corridors. Government-spending and macro indicators help separate noise from policy-relevant shifts. The goal is not another news feed — it is a continuously updating OSINT workbench with auditable upstream sources.</p>
+        <p>Reference surfaces outside the live map keep the same evidence standard: country intelligence pages, maritime chokepoint briefs, crisis trackers, live tools, research reports, and an audited source catalog. Agents and developers can also use the MCP server and REST API documented on the site. World Monitor is open source and free to start; Pro unlocks deeper analysis without hiding the core map. Specialized sibling monitors focus on tech, finance, commodities, energy infrastructure, and constructive global progress; this full dashboard remains the canonical geopolitics and multi-domain intelligence surface at www.worldmonitor.app/dashboard for humans and crawlers alike.</p>
+        <p>If you need a single citeable URL for multi-domain situation awareness — conflicts, markets, flights, ships, infrastructure, and climate hazards together — use this full dashboard rather than a specialized sibling. That separation is intentional: tech, finance, commodity, energy, and happy monitors carry their own summaries so crawlers do not treat six shells as near-duplicates.</p>
+        <p>Visit the <a href="/" >World Monitor homepage</a> for the platform overview, or use the indexable reference pages below without enabling JavaScript.</p>
+        <nav aria-label="World Monitor references">
+          <ul>
+            <li><a href="/countries/">Country intelligence</a></li>
+            <li><a href="/chokepoints/">Maritime chokepoints</a></li>
+            <li><a href="/crises/">Crisis trackers</a></li>
+            <li><a href="/monitor-the-situation/">Monitor the situation</a></li>
+            <li><a href="/tools/">Live tools</a></li>
+            <li><a href="/research/">Research reports</a></li>
+            <li><a href="/accuracy/">Forecast accuracy</a></li>
+            <li><a href="/blog/">Blog</a></li>
+            <li><a href="/docs/documentation">Documentation</a></li>
+            <li><a href="/pro#pricing">Pricing</a></li>
+            <li><a href="https://github.com/koala73/worldmonitor">GitHub</a></li>
+          </ul>
+        </nav>
+      </main>
+    </noscript>
+    <div id="app">
+      <!-- Pre-render skeleton: visible instantly, replaced when JS calls renderLayout() -->
+      <div class="skeleton-shell" aria-busy="true" aria-label="World Monitor dashboard loading">
+        <div class="skeleton-header">
+          <div class="skeleton-header-left">
+            <div class="skeleton-brand"><span class="skeleton-brand-mark" aria-hidden="true"></span><span>World Monitor</span></div>
+            <span class="skeleton-kicker">Dashboard shell loading</span>
+            <span class="skeleton-dot" aria-hidden="true"></span>
+          </div>
+          <div class="skeleton-header-right">
+            <span class="skeleton-chip">Global</span>
+            <span class="skeleton-chip live">Live</span>
+            <span class="skeleton-chip">Loading</span>
+          </div>
+        </div>
+        <div class="skeleton-tabs" aria-hidden="true"></div>
+        <div class="skeleton-main">
+          <div class="skeleton-map">
+            <div class="skeleton-map-bar">
+              <span class="skeleton-section-label">Dashboard</span>
+              <span class="skeleton-section-note">Preparing map and panels</span>
+            </div>
+            <div class="skeleton-map-body">
+              <div class="skeleton-map-content">
+                <p class="skeleton-map-eyebrow">Preparing dashboard</p>
+                <h2 class="skeleton-map-title skeleton-lcp-copy" data-shell-lcp>Dashboard is loading</h2>
+                <p class="skeleton-map-copy">Map layers, panels, alerts, and analysis will appear here as soon as the app finishes loading.</p>
+                <div class="skeleton-map-badges">
+                  <span class="skeleton-chip">Map</span>
+                  <span class="skeleton-chip">Panels</span>
+                  <span class="skeleton-chip">Alerts</span>
+                  <span class="skeleton-chip">Analysis</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="skeleton-grid">
+            <section class="skeleton-panel" aria-label="Primary view loading"><div class="skeleton-panel-header"><h3 class="skeleton-panel-title">Primary View</h3></div><div class="skeleton-panel-body"><p class="skeleton-panel-kicker">Preparing workspace</p><p class="skeleton-panel-copy">The live workspace is reserving space for the map, panels, and current signals.</p><div aria-hidden="true" class="skeleton-line w75"></div><div aria-hidden="true" class="skeleton-line w50"></div></div></section>
+            <section class="skeleton-panel" aria-label="Map layers loading"><div class="skeleton-panel-header"><h3 class="skeleton-panel-title">Map Layers</h3></div><div class="skeleton-panel-body"><p class="skeleton-panel-kicker">Preparing overlays</p><p class="skeleton-panel-copy">Geographic overlays and layer controls will hydrate into this reserved area.</p><div aria-hidden="true" class="skeleton-line w75"></div><div aria-hidden="true" class="skeleton-line w60"></div><div aria-hidden="true" class="skeleton-line w40"></div></div></section>
+            <section class="skeleton-panel" aria-label="Signal panels loading"><div class="skeleton-panel-header"><h3 class="skeleton-panel-title">Signal Panels</h3></div><div class="skeleton-panel-body"><p class="skeleton-panel-kicker">Preparing data</p><p class="skeleton-panel-copy">Panel data and summaries will populate after the dashboard bundle starts.</p><div aria-hidden="true" class="skeleton-line"></div><div aria-hidden="true" class="skeleton-line w60"></div><div aria-hidden="true" class="skeleton-line w85"></div></div></section>
+            <section class="skeleton-panel" aria-label="Context loading"><div class="skeleton-panel-header"><h3 class="skeleton-panel-title">Context</h3></div><div class="skeleton-panel-body"><p class="skeleton-panel-kicker">Preparing context</p><p class="skeleton-panel-copy">Supporting context cards keep their final dashboard slots stable.</p><div aria-hidden="true" class="skeleton-line w60"></div><div aria-hidden="true" class="skeleton-line w85"></div><div aria-hidden="true" class="skeleton-line w75"></div></div></section>
+            <section class="skeleton-panel" aria-label="Analysis loading"><div class="skeleton-panel-header"><h3 class="skeleton-panel-title">Analysis</h3></div><div class="skeleton-panel-body"><p class="skeleton-panel-kicker">Preparing analysis</p><p class="skeleton-panel-copy">Analysis modules will appear after data and settings are ready.</p><div aria-hidden="true" class="skeleton-line w85"></div><div aria-hidden="true" class="skeleton-line w50"></div><div aria-hidden="true" class="skeleton-line w75"></div></div></section>
+            <section class="skeleton-panel" aria-label="Updates loading"><div class="skeleton-panel-header"><h3 class="skeleton-panel-title">Updates</h3></div><div class="skeleton-panel-body"><p class="skeleton-panel-kicker">Preparing updates</p><p class="skeleton-panel-copy">Recent updates and refresh state will replace this placeholder.</p><div aria-hidden="true" class="skeleton-line w75"></div><div aria-hidden="true" class="skeleton-line w60"></div><div aria-hidden="true" class="skeleton-line"></div></div></section>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside id="country-deep-dive-panel" class="country-deep-dive" aria-label="Country Intelligence" aria-hidden="true">
+      <div class="country-deep-dive-shell">
+        <button id="deep-dive-close" class="panel-close" aria-label="Close">×</button>
+        <div id="deep-dive-content" class="panel-content"></div>
+      </div>
+    </aside>
+    <!-- Force-clear stale service worker if module scripts 404 (post-deploy cache mismatch) -->
+    <script>
+    (function(){
+      if(!('serviceWorker' in navigator))return;
+      var key='wm-sw-nuke';
+      var attempted=false;
+      try{if(sessionStorage.getItem(key))return}catch(e){}
+      window.addEventListener('error',function(e){
+        var t=e.target;
+        // Vite adds modulepreload links for lazy chunks. Their failures also
+        // reach vite:preloadError, where chunk-reload.ts bounds the reload; a
+        // stale entry graph fails the module script itself.
+        if(t&&t.tagName==="LINK"&&t.rel==="modulepreload")return;
+        var u=t&&(t.tagName==="SCRIPT"||t.tagName==="LINK")&&(t.src||t.href)||'';
+        if(u&&/\/assets\//.test(u)){
+          try{sessionStorage.setItem(key,'1')}catch(err){if(attempted)return;attempted=true}
+          navigator.serviceWorker.getRegistrations().then(function(regs){
+            var p=regs.map(function(r){return r.unregister()});
+            Promise.all(p).then(function(){
+              if(caches&&caches.keys){
+                caches.keys().then(function(ks){
+                  return Promise.all(ks.map(function(k){return caches.delete(k)}));
+                }).then(function(){location.reload()});
+              }else{location.reload()}
+            });
+          });
+        }
+      },true);
+    })()
+    </script>
+    <script type="module" src="/src/main.ts" nonce="wm-static-bootstrap"></script>
+  </body>
+</html>

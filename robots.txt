@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://mkxz0.github.io/niledrive/sitemap.xml
