@@ -29,9 +29,12 @@ jobs:
           p = Path('vite.config.ts')
           s = p.read_text()
           assert 'VitePWA({' in s
-          p.write_text(s.replace('VitePWA({', 'false && VitePWA({', 1))
+          s = s.replace('VitePWA({', 'false && VitePWA({', 1)
+          s = s.replace("!isDesktopBuild && activeVariant === 'full' && variantDashboardHtmlPlugin()", 'false && variantDashboardHtmlPlugin()')
+          p.write_text(s)
           PY
           npm run build -- --base=/niledrive/
+          if [ ! -f dist/index.html ] && [ -f dist/dashboard.html ]; then cp dist/dashboard.html dist/index.html; fi
       - name: Replace old source, retaining deployment workflow
         run: |
           rsync -a --delete --exclude='.git' --exclude='.github' --exclude='node_modules' --exclude='dist' "$RUNNER_TEMP/worldmonitor/" ./
