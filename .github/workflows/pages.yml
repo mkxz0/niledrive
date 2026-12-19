@@ -24,6 +24,13 @@ jobs:
         working-directory: ${{ runner.temp }}/worldmonitor
         run: |
           npm ci
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('vite.config.ts')
+          s = p.read_text()
+          assert 'VitePWA({' in s
+          p.write_text(s.replace('VitePWA({', 'false && VitePWA({', 1))
+          PY
           npm run build -- --base=/niledrive/
       - name: Replace old source, retaining deployment workflow
         run: |
