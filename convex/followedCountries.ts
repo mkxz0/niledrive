@@ -564,7 +564,7 @@ export const sendWeeklyCountryEmail = internalAction({
       const { records } = await ctx.runQuery(internal.intelHistory.timeline, {
         country: follow.country, from: fromTime, to: follow.periodEnd, limit: 10,
       });
-      const highlights = [...new Set(records.map(({ title }) => title.trim()).filter(Boolean))].slice(0, 3);
+      const highlights = [...new Set(records.map(({ title }: { title: string }) => title.trim()).filter(Boolean))].slice(0, 3);
       const countryName = new Intl.DisplayNames(["en"], { type: "region" }).of(follow.country) ?? follow.country;
       const subject = `Weekly update for ${countryName}`;
       const formatDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
