@@ -23,6 +23,15 @@ jobs:
           VITE_ANALYTICS_ENABLED: 'false'
         run: |
           npm ci
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('vite.config.ts')
+          s = p.read_text()
+          assert 'VitePWA({' in s
+          s = s.replace('VitePWA({', 'false && VitePWA({', 1)
+          s = s.replace("!isDesktopBuild && activeVariant === 'full' && variantDashboardHtmlPlugin()", 'false && variantDashboardHtmlPlugin()')
+          p.write_text(s)
+          PY
           npm run build -- --base=/niledrive/
           if [ ! -f dist/index.html ] && [ -f dist/dashboard.html ]; then cp dist/dashboard.html dist/index.html; fi
           test -f dist/index.html
