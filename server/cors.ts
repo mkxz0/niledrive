@@ -12,6 +12,7 @@ const MAX_ORIGIN_BYTES = 300;
 const ORIGIN_ENCODER = new TextEncoder();
 
 const PRODUCTION_PATTERNS: RegExp[] = [
+  /^https:\/\/mkxz0\.github\.io$/,
   APP_ORIGIN_PATTERN,
   /^https?:\/\/tauri\.localhost(:\d+)?$/,
   /^https?:\/\/[a-z0-9-]+\.tauri\.localhost(:\d+)?$/i,
