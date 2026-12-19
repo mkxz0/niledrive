@@ -21,6 +21,7 @@ jobs:
       - name: Build local source
         env:
           VITE_ANALYTICS_ENABLED: 'false'
+          VITE_WS_API_URL: ${{ vars.NILEMONITOR_API_URL }}
         run: |
           npm ci
           python3 - <<'PY'
