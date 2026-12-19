@@ -9,6 +9,7 @@ export function isHostedAppOrigin(origin) {
 }
 
 const ALLOWED_ORIGIN_PATTERNS = [
+  /^https:\/\/mkxz0\.github\.io$/,
   APP_ORIGIN_PATTERN,
   /^https?:\/\/tauri\.localhost(:\d+)?$/,
   /^https?:\/\/[a-z0-9-]+\.tauri\.localhost(:\d+)?$/i,
