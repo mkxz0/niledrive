@@ -282,6 +282,7 @@ export function isProWidgetEnabled(): boolean {
 }
 
 export function isProUser(): boolean {
+  if (import.meta.env.VITE_PERSONAL_MODE === 'true') return true;
   return (
     isWidgetFeatureEnabled() ||
     isProWidgetEnabled() ||

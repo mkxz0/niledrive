@@ -333,6 +333,11 @@ function resolveEffectiveBannerPremium(): EffectiveBannerPremium {
 }
 
 export function showProBanner(container: HTMLElement): void {
+  if (import.meta.env.VITE_PERSONAL_MODE === 'true') {
+    container.replaceChildren();
+    container.classList.remove('pro-banner-slot');
+    return;
+  }
   // Cache container even on early-return paths so the entitlement-change
   // listener can re-mount on a downgrade. App.ts calls this once at init
   // regardless of premium state, so caching here covers both "initially
