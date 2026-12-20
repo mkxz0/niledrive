@@ -16,15 +16,17 @@ export function resolveStaticAssetUrl(path: string, bundleUrl: string, pageOrigi
   return url.origin === pageOrigin ? path : url.href;
 }
 
+/** Prefix root-relative assets with Vite's deployment base when needed. */
+export function withBasePath(path: string, base: string): string {
+  if (!path.startsWith('/') || !base || base === '/') return path;
+  return `${base.replace(/\/+$/, '')}${path}`;
+}
+
 export function staticAssetUrl(path: string): string {
   // GitHub Pages project sites are hosted below a repository path (for
   // example /niledrive/), unlike custom-domain deployments at /. Root-relative
   // paths must include Vite's configured base or textures/data are requested
-  // from the host root and return 404. Keep the existing path unchanged for
-  // ordinary root deployments and tests.
-  const base = import.meta.env.BASE_URL || '/';
-  const assetPath = path.startsWith('/') && base !== '/'
-    ? `${base.replace(/\/+$/, '')}${path}`
-    : path;
+  // from the host root and return 404.
+  const assetPath = withBasePath(path, import.meta.env.BASE_URL || '/');
   return resolveStaticAssetUrl(assetPath, import.meta.url, typeof location === 'undefined' ? undefined : location.origin);
 }
