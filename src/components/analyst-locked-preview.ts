@@ -69,7 +69,7 @@ function withSummary(content: Omit<AnalystLockedPreviewContent, 'summary'>): Ana
 }
 
 const FULL_PREVIEW = withSummary({
-  headline: 'Ask live questions across World Monitor feeds',
+  headline: 'Ask live questions across NileMonitor feeds',
   feeds: [FEEDS.news, FEEDS.risk, FEEDS.markets, FEEDS.forecasts],
   capabilities: [
     USED_FEEDS,
