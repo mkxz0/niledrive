@@ -17,5 +17,14 @@ export function resolveStaticAssetUrl(path: string, bundleUrl: string, pageOrigi
 }
 
 export function staticAssetUrl(path: string): string {
-  return resolveStaticAssetUrl(path, import.meta.url, typeof location === 'undefined' ? undefined : location.origin);
+  // GitHub Pages project sites are hosted below a repository path (for
+  // example /niledrive/), unlike custom-domain deployments at /. Root-relative
+  // paths must include Vite's configured base or textures/data are requested
+  // from the host root and return 404. Keep the existing path unchanged for
+  // ordinary root deployments and tests.
+  const base = import.meta.env.BASE_URL || '/';
+  const assetPath = path.startsWith('/') && base !== '/'
+    ? `${base.replace(/\/+$/, '')}${path}`
+    : path;
+  return resolveStaticAssetUrl(assetPath, import.meta.url, typeof location === 'undefined' ? undefined : location.origin);
 }
