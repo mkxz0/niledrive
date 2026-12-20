@@ -216,7 +216,7 @@ export class ChatAnalystPanel extends Panel {
   constructor() {
     super({
       id: 'chat-analyst',
-      title: 'WM Analyst',
+      title: 'Nile Analyst',
       premium: 'locked',
       infoTooltip: t('components.chatAnalyst.infoTooltip'),
     });
@@ -263,7 +263,7 @@ export class ChatAnalystPanel extends Panel {
     // Compact utility toolbar: Options toggle on the left, Export / Clear on the right
     const toolbar = h('div', { className: 'chat-analyst-toolbar' });
 
-    const optionsDrawerId = `wm-analyst-options-drawer-${++nextOptionsDrawerId}`;
+    const optionsDrawerId = `nile-analyst-options-drawer-${++nextOptionsDrawerId}`;
     const optionsToggle = h('button', {
       className: 'chat-options-toggle',
       type: 'button',
@@ -368,7 +368,7 @@ export class ChatAnalystPanel extends Panel {
     textarea.className = 'chat-analyst-input panel-input';
     textarea.placeholder = 'Ask the analyst...';
     textarea.rows = 2;
-    textarea.setAttribute('aria-label', 'Ask WM Analyst');
+    textarea.setAttribute('aria-label', 'Ask Nile Analyst');
     this.inputEl = textarea;
 
     const sendBtn = h('button', {
@@ -1275,7 +1275,7 @@ export class ChatAnalystPanel extends Panel {
 
   private exportChat(): void {
     if (this.history.length === 0) return;
-    const lines = [`# WM Analyst Session\n*Exported: ${new Date().toISOString()}*\n`];
+    const lines = [`# Nile Analyst Session\n*Exported: ${new Date().toISOString()}*\n`];
     for (const msg of this.history) {
       if (msg.role === 'user') {
         lines.push(`\n**You**:\n${exportPlainText(msg.content)}`);
@@ -1297,7 +1297,7 @@ export class ChatAnalystPanel extends Panel {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `wm-analyst-session-${Date.now()}.md`;
+    a.download = `nile-analyst-session-${Date.now()}.md`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -1371,13 +1371,13 @@ export class ChatAnalystPanel extends Panel {
     const previewBox = h('div', { className: 'chat-locked-preview' });
     const tabList = h('div', { className: 'chat-locked-tabs' });
     tabList.setAttribute('role', 'tablist');
-    tabList.setAttribute('aria-label', 'WM Analyst example briefs');
+    tabList.setAttribute('aria-label', 'Nile Analyst example briefs');
 
     // Every sample card sits in one grid cell and one is visible, so the
     // window keeps the height of the tallest card and the tabs do not move
     // under the pointer when the sample changes.
     const cardStack = h('div', { className: 'chat-locked-cards' });
-    const previewPanelId = `wm-analyst-preview-panel-${++nextPreviewPanelId}`;
+    const previewPanelId = `nile-analyst-preview-panel-${++nextPreviewPanelId}`;
     const tabButtons: HTMLButtonElement[] = [];
     const sampleCards: HTMLElement[] = [];
     const selectSample = (index: number): void => {
