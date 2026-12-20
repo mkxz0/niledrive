@@ -55,6 +55,7 @@ export enum PanelGateReason {
  * signals that aren't already covered by isProUser.
  */
 export function hasPremiumAccess(authState?: AuthSession): boolean {
+  if (import.meta.env.VITE_PERSONAL_MODE === 'true') return true;
   return readPremiumAccessGrant(authState) !== 'none';
 }
 
