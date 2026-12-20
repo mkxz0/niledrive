@@ -744,6 +744,9 @@ function sourceDomainIdForEntries(entries) {
   if (kinds.has('feed')) return 'news';
 
   const provider = entries[0]?.provider;
+  // Vercel deployment hosts are first-party app infrastructure, not external data providers.
+  // Classify them deterministically so generated production/preview URLs cannot break the catalog build.
+  if (typeof provider === 'string' && provider.toLowerCase().endsWith('.vercel.app')) return 'technology';
   const override = SOURCE_DOMAIN_OVERRIDES.get(provider);
   if (override) return override;
 
