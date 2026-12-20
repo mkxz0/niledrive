@@ -100,9 +100,9 @@ function hasStackedModalOutside(ownWindow: HTMLElement): boolean {
 }
 
 /**
- * Persistent WM Analyst entry and in-place floating window (#11508).
+ * Persistent Nile Analyst entry and in-place floating window (#11508).
  *
- * - Desktop (>768px): compact bottom-right launcher dock (`WM ANALYST`,
+ * - Desktop (>768px): compact bottom-right launcher dock (`NILE ANALYST`,
  *   Open/Close, minimize/tuck). Opening never auto-sends a prompt or spends
  *   tokens; starter prompts live inside the empty chat state.
  * - Phone (<=768px): in-flow sub-header briefing strip directly beneath the
@@ -163,7 +163,7 @@ export class AnalystFloatingHud {
     // --- Desktop Floating HUD Dock ---
     this.dockEl = document.createElement('section');
     this.dockEl.className = 'analyst-hud-dock';
-    this.dockEl.setAttribute('aria-label', 'WM Analyst briefing dock');
+    this.dockEl.setAttribute('aria-label', 'Nile Analyst briefing dock');
 
     this.idBtn = document.createElement('button');
     this.idBtn.type = 'button';
@@ -174,7 +174,7 @@ export class AnalystFloatingHud {
     pulse.setAttribute('aria-hidden', 'true');
     this.idNameEl = document.createElement('span');
     this.idNameEl.className = 'analyst-hud-name';
-    this.idNameEl.textContent = 'WM ANALYST';
+    this.idNameEl.textContent = 'NILE ANALYST';
     this.idBtn.append(pulse, this.idNameEl);
     this.idBtn.addEventListener('click', () => {
       if (this.isTucked) {
@@ -205,8 +205,8 @@ export class AnalystFloatingHud {
     this.tuckBtn.type = 'button';
     this.tuckBtn.className = 'analyst-hud-tuck';
     this.tuckBtn.textContent = '\u2212';
-    this.tuckBtn.title = 'Minimize WM Analyst dock';
-    this.tuckBtn.setAttribute('aria-label', 'Minimize WM Analyst dock');
+    this.tuckBtn.title = 'Minimize Nile Analyst dock';
+    this.tuckBtn.setAttribute('aria-label', 'Minimize Nile Analyst dock');
     this.tuckBtn.addEventListener('click', () => {
       this.setTucked(!this.isTucked);
     });
@@ -216,7 +216,7 @@ export class AnalystFloatingHud {
     // --- Phone Sub-Header Briefing Strip ---
     this.mobileStripEl = document.createElement('section');
     this.mobileStripEl.className = 'analyst-mobile-strip';
-    this.mobileStripEl.setAttribute('aria-label', 'WM Analyst');
+    this.mobileStripEl.setAttribute('aria-label', 'Nile Analyst');
 
     this.mobileBtn = document.createElement('button');
     this.mobileBtn.type = 'button';
@@ -256,7 +256,7 @@ export class AnalystFloatingHud {
     this.windowEl.className = 'analyst-floating-window';
     this.windowEl.setAttribute('role', 'dialog');
     this.windowEl.setAttribute('aria-modal', 'false');
-    this.windowEl.setAttribute('aria-label', 'WM Analyst');
+    this.windowEl.setAttribute('aria-label', 'Nile Analyst');
     declareOverlay(this.windowEl, { reload: 'blocking' });
     this.windowEl.hidden = true;
 
@@ -270,7 +270,7 @@ export class AnalystFloatingHud {
     winPulse.setAttribute('aria-hidden', 'true');
     const title = document.createElement('span');
     title.className = 'analyst-floating-title';
-    title.textContent = 'WM ANALYST';
+    title.textContent = 'NILE ANALYST';
     this.windowStatusEl = document.createElement('span');
     this.windowStatusEl.className = 'analyst-floating-status';
     titleGroup.append(winPulse, title, this.windowStatusEl);
@@ -282,8 +282,8 @@ export class AnalystFloatingHud {
     this.expandBtn.type = 'button';
     this.expandBtn.className = 'analyst-floating-expand';
     this.expandBtn.textContent = 'Expand';
-    this.expandBtn.title = 'Expand WM Analyst';
-    this.expandBtn.setAttribute('aria-label', 'Expand WM Analyst');
+    this.expandBtn.title = 'Expand Nile Analyst';
+    this.expandBtn.setAttribute('aria-label', 'Expand Nile Analyst');
     this.expandBtn.hidden = true;
     this.expandBtn.addEventListener('click', () => {
       // Expanding is the user's choice: a later Undo must not shrink the sheet again.
@@ -296,8 +296,8 @@ export class AnalystFloatingHud {
     this.closeBtn.type = 'button';
     this.closeBtn.className = 'analyst-floating-close';
     this.closeBtn.textContent = '\u2715';
-    this.closeBtn.title = 'Close WM Analyst (Esc)';
-    this.closeBtn.setAttribute('aria-label', 'Close WM Analyst');
+    this.closeBtn.title = 'Close Nile Analyst (Esc)';
+    this.closeBtn.setAttribute('aria-label', 'Close Nile Analyst');
     this.closeBtn.addEventListener('click', () => this.close('control'));
 
     headerActions.append(this.expandBtn, this.closeBtn);
@@ -538,14 +538,14 @@ export class AnalystFloatingHud {
     this.mobileStripEl.classList.toggle('is-pro', isPro);
     this.windowEl.classList.toggle('is-pro', isPro);
 
-    this.idNameEl.textContent = this.isTucked ? 'ANALYST' : 'WM ANALYST';
+    this.idNameEl.textContent = this.isTucked ? 'ANALYST' : 'NILE ANALYST';
     this.tuckBtn.textContent = this.isTucked ? '\u25C2' : '\u2212';
-    this.tuckBtn.title = this.isTucked ? 'Expand WM Analyst dock' : 'Minimize WM Analyst dock';
+    this.tuckBtn.title = this.isTucked ? 'Expand Nile Analyst dock' : 'Minimize Nile Analyst dock';
     this.tuckBtn.setAttribute('aria-label', this.tuckBtn.title);
 
     this.mobileKickerEl.textContent = isPro
-      ? 'WM ANALYST \u00B7 LIVE'
-      : 'WM ANALYST \u00B7 PRO';
+      ? 'NILE ANALYST \u00B7 LIVE'
+      : 'NILE ANALYST \u00B7 PRO';
     this.mobilePromptEl.textContent = getAnalystStripSummary(variant);
 
     this.windowStatusEl.textContent = isPro ? 'LIVE' : 'PRO';
@@ -790,14 +790,14 @@ export class AnalystFloatingHud {
   private showLoadingPlaceholder(): void {
     const msg = document.createElement('div');
     msg.className = 'analyst-floating-loading';
-    msg.textContent = 'Loading WM Analyst\u2026';
+    msg.textContent = 'Loading Nile Analyst\u2026';
     this.bodyEl.replaceChildren(msg);
   }
 
   private showUnavailableMessage(): void {
     const msg = document.createElement('div');
     msg.className = 'analyst-floating-loading';
-    msg.textContent = 'WM Analyst could not load. Try again.';
+    msg.textContent = 'Nile Analyst could not load. Try again.';
     this.bodyEl.replaceChildren(msg);
   }
 
