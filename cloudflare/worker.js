@@ -59,12 +59,25 @@ export default {
     if (!ALLOWED_ORIGINS.has(origin)) return json({ error: 'Origin not allowed' }, 403, cors);
     if (!env.GROQ_API_KEY) return json({ error: 'GROQ_API_KEY is not configured on the Worker' }, 503, cors);
 
-    const declaredLength = Number(request.headers.get('Content-Length') || 0);
-    if (declaredLength > MAX_BODY_BYTES) return json({ error: 'Request too large' }, 413, cors);
+    const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+    if (env.CHAT_RATE_LIMITER?.limit) {
+      const { success } = await env.CHAT_RATE_LIMITER.limit({ key: clientIp });
+      if (!success) return json({ error: 'Too many requests. Try again shortly.' }, 429, cors);
+    }
+
+    let rawBody;
+    try {
+      rawBody = await request.text();
+    } catch {
+      return json({ error: 'Could not read request body' }, 400, cors);
+    }
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return json({ error: 'Request too large' }, 413, cors);
+    }
 
     let body;
     try {
-      body = await request.json();
+      body = JSON.parse(rawBody);
     } catch {
       return json({ error: 'Invalid JSON body' }, 400, cors);
     }
@@ -135,9 +148,11 @@ export default {
     }
     if (!upstream.body) return json({ error: 'AI provider returned no stream' }, 502, cors);
 
+    let upstreamReader;
     const stream = new ReadableStream({
       async start(controller) {
         const reader = upstream.body.getReader();
+        upstreamReader = reader;
         const decoder = new TextDecoder();
         let buffer = '';
         try {
@@ -168,10 +183,11 @@ export default {
           controller.close();
         } finally {
           reader.releaseLock();
+          upstreamReader = undefined;
         }
       },
-      cancel() {
-        // The browser closing the stream cancels the upstream reader naturally.
+      async cancel(reason) {
+        await upstreamReader?.cancel(reason).catch(() => {});
       },
     });
 
