@@ -13,7 +13,9 @@ This folder contains the server-side AI proxy for the personal GitHub Pages buil
 5. Optionally add a plain-text variable `GROQ_MODEL` with value `openai/gpt-oss-120b`.
 6. Test `https://nilemonitor-api.fddfgr9.workers.dev/health`; it should return JSON with `status: "ok"`.
 
-In the Worker settings, also create a Rate Limiting binding named `CHAT_RATE_LIMITER` and set a conservative limit for chat requests (for example, 10 requests per 10 minutes per IP). The code enforces this binding when present; without it, there is no server-side request quota.\n\nThe worker defaults to Groq's production model `openai/gpt-oss-120b`. The previous `llama-3.3-70b-versatile` model has been retired for Groq's self-serve plans. See the [official Groq model list](https://console.groq.com/docs/models) and [deprecation notes](https://console.groq.com/docs/deprecations).
+In the Worker settings, also create a Rate Limiting binding named `CHAT_RATE_LIMITER` and set a conservative limit for chat requests (for example, 10 requests per 10 minutes per IP). The code enforces this binding when present; without it, there is no server-side request quota.
+
+The worker defaults to Groq's production model `openai/gpt-oss-120b`. The previous `llama-3.3-70b-versatile` model has been retired for Groq's self-serve plans. See the [official Groq model list](https://console.groq.com/docs/models) and [deprecation notes](https://console.groq.com/docs/deprecations).
 
 ## Connect GitHub Pages
 
