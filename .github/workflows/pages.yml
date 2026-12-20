@@ -21,6 +21,7 @@ jobs:
       - name: Build local source
         env:
           VITE_ANALYTICS_ENABLED: 'false'
+          VITE_PERSONAL_MODE: 'true'
           VITE_WS_API_URL: ${{ vars.NILEMONITOR_API_URL }}
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.NILEMONITOR_CLERK_PUBLISHABLE_KEY }}
           VITE_CONVEX_URL: ${{ vars.NILEMONITOR_CONVEX_URL }}
