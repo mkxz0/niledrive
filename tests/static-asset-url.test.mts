@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveStaticAssetUrl } from '../src/config/static-asset-url.ts';
+import { resolveStaticAssetUrl, withBasePath } from '../src/config/static-asset-url.ts';
 
 const BUNDLE = 'https://www.worldmonitor.app/plugin/assets/boot-1/plugin-abc.js';
 
@@ -28,5 +28,20 @@ describe('resolveStaticAssetUrl', () => {
 
   it('leaves an absolute override URL as it is', () => {
     assert.equal(resolveStaticAssetUrl('https://maps.worldmonitor.app/overrides.geojson', BUNDLE, 'null'), 'https://maps.worldmonitor.app/overrides.geojson');
+  });
+});
+
+describe('withBasePath', () => {
+  it('prefixes root-relative assets with the GitHub Pages project path', () => {
+    assert.equal(withBasePath('/textures/earth-topo-bathy.webp', '/niledrive/'), '/niledrive/textures/earth-topo-bathy.webp');
+  });
+
+  it('keeps root deployments unchanged', () => {
+    assert.equal(withBasePath('/textures/earth-topo-bathy.webp', '/'), '/textures/earth-topo-bathy.webp');
+  });
+
+  it('does not rewrite absolute URLs or relative paths', () => {
+    assert.equal(withBasePath('https://cdn.example/image.webp', '/niledrive/'), 'https://cdn.example/image.webp');
+    assert.equal(withBasePath('data/countries.geojson', '/niledrive/'), 'data/countries.geojson');
   });
 });
