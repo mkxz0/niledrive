@@ -129,7 +129,9 @@ export default async function handler(req, res) {
 
   let upstream;
   try {
-    upstream = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
+    const gatewayUrl = process.env.NILEMONITOR_AI_GATEWAY_URL;
+    if (!gatewayUrl) return sendJson(res, 503, { error: 'AI Gateway endpoint is not configured' });
+    upstream = await fetch(gatewayUrl, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${oidcToken}`,
