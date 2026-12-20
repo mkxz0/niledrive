@@ -9,6 +9,7 @@ import { chipsOnOneLine, parseImageryCredits, sourceChipLabel } from '@/utils/an
 import { yieldToMain } from '@/utils/after-paint';
 import { LatestRequestGuard } from '@/utils/latest-request-guard';
 import { premiumFetch } from '@/services/premium-fetch';
+import { toApiUrl } from '@/services/runtime';
 import { isTimeoutOrAbortError } from '@/services/timeout-signal';
 import { getAuthState } from '@/services/auth-state';
 import { getEntitlementState, isEntitlementActive } from '@/services/entitlements';
@@ -55,6 +56,7 @@ import {
 } from '../../shared/analyst-citations';
 
 const API_URL = '/api/chat-analyst';
+const PERSONAL_MODE = import.meta.env.VITE_PERSONAL_MODE === 'true';
 const MAX_HISTORY = 20;
 const MAX_HISTORY_MESSAGE_CHARS = 2400;
 let nextOptionsDrawerId = 0;
@@ -1053,7 +1055,7 @@ export class ChatAnalystPanel extends Panel {
 
     try {
       const geoContext = this.currentGeoContext();
-      const res = await premiumFetch(API_URL, {
+      const requestInit: RequestInit = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1063,11 +1065,20 @@ export class ChatAnalystPanel extends Panel {
           ...(geoContext ? { geoContext } : {}),
         }),
         signal: controller.signal,
-      });
+      };
+      // Personal GitHub Pages builds use the dedicated NileMonitor Worker.
+      // The Groq credential stays server-side in the Worker secret.
+      const res = PERSONAL_MODE
+        ? await fetch(toApiUrl('/api/chat'), requestInit)
+        : await premiumFetch(API_URL, requestInit);
 
       if (!this.streamGuard.isCurrent(generation)) return;
       if (!res.ok) {
-        const denial = await describeDenial(res, requestBelief, requestUserId);
+        const denial = PERSONAL_MODE
+          ? await res.json().then((body: { error?: unknown }) => (
+              typeof body?.error === 'string' ? body.error : `API ${res.status}`
+            )).catch(() => `API ${res.status}`)
+          : await describeDenial(res, requestBelief, requestUserId);
         if (!this.streamGuard.isCurrent(generation)) return;
         this.finalizeStreamingBubble(
           streamingBody,
