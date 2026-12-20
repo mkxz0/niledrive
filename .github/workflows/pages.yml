@@ -24,6 +24,10 @@ jobs:
           VITE_WS_API_URL: ${{ vars.NILEMONITOR_API_URL }}
         run: |
           npm ci
+          # Refresh the source-attribution manifest and its generated docs before
+          # prebuild scripts validate them. The fork's source tree differs from
+          # the upstream snapshot, so committed references can become stale.
+          node scripts/source-attribution.mjs --write
           python3 - <<'PY'
           from pathlib import Path
           p = Path('vite.config.ts')
